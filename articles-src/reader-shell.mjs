@@ -12,19 +12,19 @@ const decode = text => text.replace(/&#(x[0-9a-f]+|\d+);/gi, (_, code) => String
 
 export const readerHeader = `<header class="navbar" id="navbar">
   <div class="nav-container">
-    <a href="../index.html" class="nav-logo" aria-label="Saumya Bhandari, home"><img src="../Images/logo.png" alt="" class="logo-mark" width="50" height="30"><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+    <a href="../" class="nav-logo" aria-label="Saumya Bhandari, home"><img src="../Images/logo.png" alt="" class="logo-mark" width="50" height="30"><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
     <button type="button" class="nav-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
     <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
-      <a href="../index.html" class="nav-link">Overview</a>
+      <a href="../" class="nav-link">Overview</a>
       <a href="../articles.html" class="nav-link active" aria-current="true">Articles</a>
       <a href="../career-snapshots.html" class="nav-link">Career</a>
-      <a href="../index.html#about" class="nav-link">About</a>
-      <a href="../index.html#contact" class="nav-link nav-contact">Let’s talk <span aria-hidden="true">↗</span></a>
+      <a href="../#about" class="nav-link">About</a>
+      <a href="../#contact" class="nav-link nav-contact">Let’s talk <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>`;
 
-const footer = `<footer class="site-footer"><div class="container"><a class="footer-name" href="../index.html">Saumya Bhandari<span>Engineering intelligence. Exploring ideas.</span></a><nav aria-label="Footer navigation"><a href="../articles.html">Articles</a><a href="../career-snapshots.html">Career snapshots</a><a href="../index.html#contact">Contact</a><a href="../feed.xml">RSS</a></nav><p>© ${new Date().getFullYear()} Saumya Bhandari · Kathmandu, Nepal</p></div></footer>`;
+const footer = `<footer class="site-footer"><div class="container"><a class="footer-name" href="../">Saumya Bhandari<span>Engineering intelligence. Exploring ideas.</span></a><nav aria-label="Footer navigation"><a href="../articles.html">Articles</a><a href="../career-snapshots.html">Career snapshots</a><a href="../#contact">Contact</a><a href="../feed.xml">RSS</a></nav><p>© ${new Date().getFullYear()} Saumya Bhandari · Kathmandu, Nepal</p></div></footer>`;
 
 /** html must be a complete page with a single <article>. Existing IDs are preserved. */
 export function decorateReader(html, { topic = 'Writing & research', path: articlePath = '' } = {}) {

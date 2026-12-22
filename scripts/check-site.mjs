@@ -5,6 +5,7 @@
  * Uses Node built-ins only; does not fetch external URLs or modify files.
  */
 import fs from 'node:fs';
+import { engineering } from '../content/engineering.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -97,7 +98,7 @@ try {
 const site = new URL(manifest.siteUrl);
 const localHosts = new Set([site.hostname, site.hostname.replace(/^www\./, '')]);
 const publicArticles = manifest.articles.filter(article => article.status === 'published');
-const pagePaths = [...new Set(['index.html', 'articles.html', 'career-snapshots.html', ...publicArticles.map(article => article.path)])];
+const pagePaths = [...new Set(['index.html', 'articles.html', 'career-snapshots.html', ...engineering.map(note => note.path), ...publicArticles.map(article => article.path)])];
 const documents = new Map();
 const loadDocument = filename => {
   if (!documents.has(filename)) {
@@ -129,7 +130,7 @@ function localReference(value, from) {
 }
 
 let referenceCount = 0, fragmentCount = 0;
-const assets = new Set(), titles = new Map();
+const assets = new Set(), titles = new Map(), descriptions = new Map();
 for (const filename of pagePaths) {
   const absolute = path.resolve(root, filename);
   if (!absolute.startsWith(`${root}${path.sep}`) || !exists(absolute)) {
@@ -149,6 +150,38 @@ for (const filename of pagePaths) {
   if (!main) problem(filename, 'Main content landmark is missing');
   const skipLink = doc.nodes.find(node => node.tag === 'a' && hasClass(node, 'skip-link'));
   if (!skipLink?.attrs.href?.startsWith('#')) problem(filename, 'Keyboard skip link to page content is missing');
+
+  const canonical = new URL(filename === 'index.html' ? '' : filename, site).href;
+  const canonicals = doc.nodes.filter(n => n.tag === 'link' && n.attrs.rel === 'canonical');
+  if (canonicals.length !== 1 || canonicals[0].attrs.href !== canonical) problem(filename, `Expected a single canonical at ${canonical}`);
+  const description = doc.nodes.filter(n => n.tag === 'meta' && n.attrs.name === 'description');
+  if (description.length !== 1 || !description[0].attrs.content?.trim()) problem(filename, 'Missing or duplicate description');
+  else {
+    const value = description[0].attrs.content.trim();
+    if (descriptions.has(value)) problem(filename, `Description duplicates ${descriptions.get(value)}`);
+    descriptions.set(value, filename);
+  }
+  const openGraph = doc.nodes.filter(n => n.attrs.property === 'og:url');
+  if (openGraph.length !== 1 || openGraph[0].attrs.content !== canonical) problem(filename, 'Open Graph URL disagrees with canonical');
+  if (doc.nodes.some(n => n.attrs.name === 'robots' && /noindex|none/i.test(n.attrs.content))) problem(filename, 'Public page blocks indexing');
+  const schemas = [];
+  for (const node of doc.nodes.filter(n => n.tag === 'script' && n.attrs.type === 'application/ld+json')) {
+    try {
+      const data = JSON.parse(node.text);
+      schemas.push(...(data['@graph'] || [data]));
+    } catch { problem(filename, 'Invalid JSON-LD'); }
+  }
+  if (!schemas.some(s => s.url === canonical)) problem(filename, 'Missing structured data for the canonical page');
+  if (filename === 'index.html' && !schemas.some(s => s['@type'] === 'ProfilePage' && s.mainEntity?.['@id'] === site.href + '#person')) {
+    problem(filename, 'Connect the profile to its author');
+  }
+  if (doc.nodes.some(n => n.tag === 'a' && /^(?:\.\.?\/|\/)?index\.html(?:#|$)/.test(n.attrs.href))) {
+    problem(filename, 'Use the canonical homepage for internal links');
+  }
+  if (engineering.some(note => note.path === filename) || publicArticles.some(entry => entry.path === filename)) {
+    const article = schemas.find(s => ['Article', 'TechArticle'].includes(s['@type']));
+    if (article?.author?.['@id'] !== site.href + '#person') problem(filename, 'Missing author profile link');
+  }
 
   const references = [];
   for (const node of doc.nodes) {
@@ -236,6 +269,22 @@ if (home) {
     if (actual.length !== Math.min(3, expectedPublished.size) || JSON.stringify(actual) !== JSON.stringify(expected)) {
       problem('index.html', 'Homepage must contain the first three featured articles in manifest order');
     }
+  }
+}
+
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+const expectedURLs = pagePaths.map(page => new URL(page === 'index.html' ? '' : page, site).href);
+if (locations.length !== expectedURLs.length || expectedURLs.some(url => !locations.includes(url))) {
+  problem('sitemap.xml', 'Expected exactly one canonical URL for each public page');
+}
+if (!fs.readFileSync(path.join(root, 'robots.txt'), 'utf8').split(/\r?\n/).includes('Sitemap: ' + new URL('sitemap.xml', site).href)) {
+  problem('robots.txt', 'Add the canonical sitemap URL');
+}
+for (const filename of ['index.html', 'career-snapshots.html']) {
+  const doc = documents.get(path.join(root, filename));
+  for (const note of engineering) {
+    if (!doc?.nodes.some(n => n.tag === 'a' && n.attrs.href === note.path)) problem(filename, `Missing link to ${note.path}`);
   }
 }
 

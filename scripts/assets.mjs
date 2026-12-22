@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sources = [
-  'style.css', 'script.js', 'career.css', 'career.js', 'catalog.css', 'articles.js',
+  'style.css', 'script.js', 'engineering.css', 'career.css', 'career.js', 'catalog.css', 'articles.js',
   'reader.css', 'reader.js', 'editorial.css', 'context-articles.css',
   'context-articles.js', 'idea-dumps/waves.js', 'idea-dumps/maxwell.js', 'print.css'
 ];
