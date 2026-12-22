@@ -47,6 +47,8 @@ for name in NAMES:
         # The pre-existing CV is in the remote repository and is unchanged by this task.
         if target.name == 'cv.pdf':
             continue
+        if target.is_dir():
+            target = target / 'index.html'
         assert target.is_file(), f'Missing file {href}'
         if url.fragment:
             target_doc = doc if target == path else parse(target)

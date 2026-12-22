@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Software Development in Nepal | Saumya Bhandari</title>
+  <meta name="description" content="Software development in Kathmandu, Nepal. See how Saumya Bhandari builds Python APIs and background jobs for AI products with FastAPI, Redis and cloud services.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="canonical" href="https://www.saumyabhandari.com.np/software-development-nepal.html">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Saumya Bhandari">
+  <meta property="og:title" content="Software Development in Nepal | Saumya Bhandari"><meta property="og:description" content="Software development in Kathmandu, Nepal. See how Saumya Bhandari builds Python APIs and background jobs for AI products with FastAPI, Redis and cloud services.">
+  <meta property="og:url" content="https://www.saumyabhandari.com.np/software-development-nepal.html"><meta property="og:image" content="https://www.saumyabhandari.com.np/Images/Image_Landing.png">
+  <meta property="og:image:alt" content="Saumya Bhandari">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="Images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.76089841d23c03f8.css"><link rel="stylesheet" href="assets/engineering.4be360b62bd3d747.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://www.saumyabhandari.com.np/software-development-nepal.html#article","url":"https://www.saumyabhandari.com.np/software-development-nepal.html","headline":"Software development in Nepal","description":"Software development in Kathmandu, Nepal. See how Saumya Bhandari builds Python APIs and background jobs for AI products with FastAPI, Redis and cloud services.","inLanguage":"en","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"mainEntityOfPage":"https://www.saumyabhandari.com.np/software-development-nepal.html","isPartOf":{"@id":"https://www.saumyabhandari.com.np/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saumya Bhandari","item":"https://www.saumyabhandari.com.np/"},{"@type":"ListItem","position":2,"name":"Career","item":"https://www.saumyabhandari.com.np/career-snapshots.html"},{"@type":"ListItem","position":3,"name":"Software development in Nepal","item":"https://www.saumyabhandari.com.np/software-development-nepal.html"}]}]}</script><script src="assets/script.e92d7756e3ff6387.js" defer></script>
+<link rel="stylesheet" href="assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to project note</a>
+<header class="navbar" id="navbar"><div class="nav-container">
+  <a class="nav-logo" href="./"><img class="logo-mark" src="Images/logo.png" width="50" height="30" alt=""><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+  <button class="nav-toggle" id="mobile-menu" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+  <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation"><a class="nav-link" href="./">Overview</a><a class="nav-link" href="articles.html">Articles</a><a class="nav-link" href="career-snapshots.html">Career</a><a class="nav-link" href="./#about">About</a><a class="nav-link nav-contact" href="./#contact">Let’s talk <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="container note-page" id="main-content">
+  <nav class="note-trail" aria-label="Breadcrumb"><a href="./">Saumya Bhandari</a> / <a href="career-snapshots.html">Career</a> / <span aria-current="page">Software development in Nepal</span></nav>
+  <article>
+    <header class="note-heading">
+      <p class="eyebrow">Engineering notes</p>
+      <h1>Software development in Nepal<span class="gold-period">.</span></h1>
+      <p class="note-lead">I’m Saumya Bhandari, a software developer and AI engineer based in Kathmandu. I build the backends that turn a model into something people can use, from a room editor to a research assistant.</p>
+      <p class="note-author"><a href="./#about" rel="author">Saumya Bhandari</a> · Kathmandu, Nepal</p>
+    </header>
+    <div class="note-text">
+      <section id="backends">
+        <h2>What happens after someone clicks “Generate”?</h2>
+        <p>Imagine you have just asked a room editor to replace the floor. You close the laptop halfway through. A minute later you open it again. Is the image ready? Did the job fail? Will a second click charge you twice?</p>
+        <p>These are backend questions. For <a href="career-snapshots.html#career-3">PadStyler</a>, I built a Python service with FastAPI, Redis for editing sessions and Amazon S3 for image delivery. The session keeps track of the room you are working on. A time-limited link lets the browser fetch the finished image directly from storage.</p>
+        <p>In a different product, <a href="career-snapshots.html#career-1">Giles</a>, a research request can fan out into several model calls. I used Google Cloud Tasks to control dispatch and MongoDB to record progress through individual steps. When a job stalls, the record helps distinguish a call that was never sent from one that returned an unusable result.</p>
+      </section>
+      <section id="retries">
+        <h2>A retry test for an AI API</h2>
+        <p>Here’s a test I’d run on a new image service. Give the original request a stable identifier, then interrupt it at each of these points.</p>
+        <dl class="trace">
+          <dt>Before the reply</dt><dd>Submit the same edit twice. Both requests should lead to the same job.</dd>
+          <dt>During processing</dt><dd>Stop a worker. Check that another can recover the job without overwriting a newer edit.</dd>
+          <dt>After upload</dt><dd>Drop the connection before the final response. Reopen the editor and recover the saved image without running the model again.</dd>
+        </dl>
+        <p>One useful measurement is the number of paid model calls per finished edit. An API can respond quickly while quietly doing the same work twice.</p>
+      </section>
+      <section id="remote">
+        <h2>Working remotely from Kathmandu</h2>
+        <p>I studied computer science at Herald College Kathmandu and have worked with teams in Nepal and the UK. My time zone is Nepal Time (UTC+5:45). For a team coordinating across South Asia, a 10 am call in Kathmandu starts at 9:45 am in New Delhi and 10:15 am in Dhaka.</p>
+        <p>For work across Asia or further afield, I like to agree on one example the team can replay. In the case of the room editor, that might be a photograph, the area to change and the window frame that must stay untouched. It gives the developer and the person reviewing the result the same definition of done.</p>
+      </section>
+    </div>
+  </article>
+  <aside class="note-contact" aria-label="Discuss a project">
+    <p>Which part of your product is slow or unreliable? A sample input, the expected result and a time limit make a useful starting point.</p>
+    <a class="text-link" href="mailto:saumyabhandary22@gmail.com">Email Saumya <span aria-hidden="true">↗</span></a>
+  </aside>
+  <nav class="engineering-links" aria-label="Engineering notes"><span>More notes</span><a href="rag-ai-agents.html">RAG and AI agents <span aria-hidden="true">↗</span></a><a href="computer-vision.html">Computer vision <span aria-hidden="true">↗</span></a><a href="voice-ai.html">Voice AI <span aria-hidden="true">↗</span></a></nav>
+</main>
+<footer class="site-footer"><div class="container footer-main"><a href="./" class="footer-brand">Saumya Bhandari<span class="gold-period">.</span></a><p>Building with intent. Thinking with curiosity.</p><nav aria-label="Footer navigation"><a href="articles.html">Articles</a><a href="career-snapshots.html">Career</a><a href="feed.xml">RSS</a><a href="cv.pdf" target="_blank" rel="noopener">CV ↗</a></nav></div><div class="container footer-bottom"><span>© <span data-current-year>2026</span> Saumya Bhandari</span><span>Kathmandu, Nepal <span class="footer-dot" aria-hidden="true">·</span> Open to the world</span><a href="#main-content">Back to top ↑</a></div></footer>
+</body></html>

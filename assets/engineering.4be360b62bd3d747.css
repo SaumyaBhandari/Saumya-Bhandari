@@ -1,0 +1,96 @@
+/* Shared reading layout for the project notes and their topic links. */
+.engineering-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  font-size: .84rem;
+  border-block: 1px solid var(--border-color);
+  padding-block: 14px;
+}
+.engineering-links > span {
+  color: var(--text-muted);
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin-right: auto;
+}
+.engineering-links a { display: inline-block; padding-block: 9px; }
+.engineering-links a span { color: var(--accent-color); margin-left: 4px; }
+.engineering-links a:hover, .note-page a:hover { color: var(--accent-bright); }
+.selected-work .engineering-links { margin: -12px 0 36px; }
+.career-hero .engineering-links { border-bottom: 0; padding-bottom: 0; margin-top: 24px; }
+.note-page { max-width: 1000px; padding-block: clamp(32px, 5vw, 72px) 80px; }
+.note-trail, .note-author { font-size: .8rem; color: var(--text-muted); }
+.note-trail { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.note-trail span, .note-author a { color: var(--heading-color); }
+.note-heading { margin: clamp(42px, 6vw, 80px) 0 0; padding-bottom: 40px; border-bottom: 1px solid var(--border-color); }
+.note-heading h1 {
+  max-width: 23ch;
+  margin-block: 15px 24px;
+  font-size: clamp(2.1rem, 5.2vw, 4.45rem);
+  line-height: 1.12;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.note-lead { max-width: 70ch; font-size: clamp(1rem, 1.6vw, 1.17rem); }
+.note-author { margin-top: 22px; }
+.note-text { counter-reset: section; }
+.note-text section {
+  counter-increment: section;
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 4fr);
+  column-gap: 32px;
+  align-items: start;
+  border-bottom: 1px solid var(--border-color);
+  padding-block: clamp(36px, 5vw, 68px);
+}
+.note-text section::before {
+  content: counter(section, decimal-leading-zero) " /";
+  color: var(--accent-color);
+  font: 1.35rem/1.8 var(--font-serif);
+  grid-column: 1;
+  grid-row: 1;
+}
+.note-text section > * { grid-column: 2; }
+.note-text h2 { font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.28; letter-spacing: -.035em; text-wrap: balance; margin-bottom: 22px; }
+.note-text p { max-width: 70ch; font-size: 1rem; line-height: 1.85; }
+.note-text a { color: var(--accent-bright); text-decoration: underline; text-underline-offset: .22em; text-decoration-color: var(--border-gold); }
+.note-text figure { margin: 6px 0 28px; }
+.note-text p + figure { margin-top: 26px; }
+.note-text img { display: block; width: 100%; height: auto; }
+.note-text figcaption { color: var(--text-muted); font-size: .83rem; margin-top: 10px; }
+.trace { display: grid; grid-template-columns: 1fr 2.3fr; margin: 26px 0; background: var(--bg-surface); padding: 8px clamp(16px, 3vw, 30px); font-size: .94rem; }
+.trace dt, .trace dd { margin: 0; padding: 18px 0; border-top: 1px solid var(--border-color); }
+.trace :nth-child(-n+2) { border: 0; }
+.trace dt { color: var(--accent-bright); padding-right: 12px; }
+.dialogue dd { font: 1.16rem/1.6 var(--font-serif); }
+.note-contact { padding-block: 46px; display: flex; gap: 24px 56px; align-items: center; justify-content: space-between; }
+.note-contact p { max-width: 60ch; font-size: 1.04rem; }
+@media (max-width: 940px) {
+  .engineering-links { column-gap: 20px; }
+  .engineering-links > span { width: 100%; }
+  .note-text section { grid-template-columns: 54px minmax(0, 1fr); gap: 0 14px; }
+}
+@media (max-width: 680px) {
+  .engineering-links, .note-contact { flex-direction: column; align-items: flex-start; }
+  .engineering-links { gap: 0; }
+  .engineering-links > span { margin-bottom: 9px; }
+  .engineering-links a { width: 100%; display: flex; justify-content: space-between; }
+  .note-text section, .trace { display: block; }
+  .note-text section::before { display: block; margin-bottom: 10px; font-size: 1.05rem; }
+  .note-text p { font-size: .97rem; }
+  .trace dt { padding: 12px 0 4px; }
+  .trace dd { padding: 0 0 14px; border: 0; }
+}
+@media print {
+  .engineering-links, .note-contact, .note-trail { display: none; }
+  .note-page, .note-heading, .note-text section { margin: 0; padding: 5mm 0; }
+  .note-text section { display: block; }
+  .note-text section::before { display: none; }
+  .note-text figure, .trace { break-inside: avoid; }
+}
+.project-note-link { display: inline-block; max-width: 100%; font-size: .82rem; color: var(--accent-bright); padding-block: 14px 0; }
+.project-note-link:hover { text-decoration: underline; text-underline-offset: 4px; }

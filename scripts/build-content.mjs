@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /** Build the public article catalog. No packages or browser JavaScript required. */
 import fs from 'node:fs';
+import { engineering } from '../content/engineering.mjs';
+import { engineeringLinks, renderEngineering } from './engineering.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { estimateReadingMinutes } from './content-utils.mjs';
@@ -88,25 +90,25 @@ function card(entry) {
 </a>`;
 }
 
-const header = `<header class="navbar" id="navbar"><div class="nav-container">
-  <a class="nav-logo" href="index.html"><img class="logo-mark" src="Images/logo.png" width="50" height="30" alt=""><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+const pageHeader = (catalogPage = false) => `<header class="navbar" id="navbar"><div class="nav-container">
+  <a class="nav-logo" href="./"><img class="logo-mark" src="Images/logo.png" width="50" height="30" alt=""><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
   <button class="nav-toggle" id="mobile-menu" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
-  <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation"><a class="nav-link" href="index.html">Overview</a><a class="nav-link active" href="articles.html" aria-current="page">Articles</a><a class="nav-link" href="career-snapshots.html">Career</a><a class="nav-link" href="index.html#about">About</a><a class="nav-link nav-contact" href="index.html#contact">Let’s talk <span aria-hidden="true">↗</span></a></nav>
+  <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation"><a class="nav-link" href="./">Overview</a><a class="nav-link" href="articles.html"${catalogPage ? ' aria-current="page"' : ''}>Articles</a><a class="nav-link" href="career-snapshots.html">Career</a><a class="nav-link" href="./#about">About</a><a class="nav-link nav-contact" href="./#contact">Let’s talk <span aria-hidden="true">↗</span></a></nav>
 </div></header>`;
-const footer = `<footer class="site-footer"><div class="container footer-main"><a href="index.html" class="footer-brand">Saumya Bhandari<span class="gold-period">.</span></a><p>Building with intent. Thinking with curiosity.</p><nav aria-label="Footer navigation"><a href="articles.html">Articles</a><a href="career-snapshots.html">Career</a><a href="feed.xml">RSS</a><a href="cv.pdf" target="_blank" rel="noopener">CV ↗</a></nav></div><div class="container footer-bottom"><span>© <span data-current-year>2026</span> Saumya Bhandari</span><span>Kathmandu, Nepal <span class="footer-dot" aria-hidden="true">·</span> Open to the world</span><a href="#main-content">Back to top ↑</a></div></footer>`;
+const footer = `<footer class="site-footer"><div class="container footer-main"><a href="./" class="footer-brand">Saumya Bhandari<span class="gold-period">.</span></a><p>Building with intent. Thinking with curiosity.</p><nav aria-label="Footer navigation"><a href="articles.html">Articles</a><a href="career-snapshots.html">Career</a><a href="feed.xml">RSS</a><a href="cv.pdf" target="_blank" rel="noopener">CV ↗</a></nav></div><div class="container footer-bottom"><span>© <span data-current-year>2026</span> Saumya Bhandari</span><span>Kathmandu, Nepal <span class="footer-dot" aria-hidden="true">·</span> Open to the world</span><a href="#main-content">Back to top ↑</a></div></footer>`;
 const articleList = newest.map(card).join('\n');
-const structured = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Articles by Saumya Bhandari', url: new URL('articles.html', site).href, description: 'Essays, ideas, and research on artificial intelligence, physics, and philosophy.', mainEntity: { '@type': 'ItemList', itemListElement: newest.map((entry, i) => ({ '@type': 'ListItem', position: i + 1, url: entry.url, name: entry.title })) } };
+const structured = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Articles by Saumya Bhandari', author: { '@type': 'Person', '@id': new URL('#person', site).href, name: manifest.author, url: site.href }, url: new URL('articles.html', site).href, description: 'Essays, ideas, and research on artificial intelligence, physics, and philosophy.', mainEntity: { '@type': 'ItemList', itemListElement: newest.map((entry, i) => ({ '@type': 'ListItem', position: i + 1, url: entry.url, name: entry.title })) } };
 const catalog = `<!doctype html>
 <html lang="en"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-  <title>Articles — Saumya Bhandari</title><meta name="description" content="Essays, ideas, and research by Saumya Bhandari. Explore artificial intelligence, the philosophy of physics, language, and the mathematics of thought.">
-  <link rel="canonical" href="${new URL('articles.html', site).href}"><meta property="og:title" content="Articles — Saumya Bhandari"><meta property="og:description" content="Essays, ideas, and research at the intersection of intelligence, physics, and philosophy."><meta property="og:type" content="website"><meta property="og:url" content="${new URL('articles.html', site).href}">
+  <title>AI, Physics &amp; Philosophy Articles | Saumya Bhandari</title><meta name="description" content="Essays, ideas, and research by Saumya Bhandari. Explore artificial intelligence, the philosophy of physics, language, and the mathematics of thought.">
+  <link rel="canonical" href="${new URL('articles.html', site).href}"><meta property="og:title" content="AI, Physics &amp; Philosophy Articles | Saumya Bhandari"><meta property="og:description" content="Essays, ideas, and research at the intersection of intelligence, physics, and philosophy."><meta property="og:type" content="website"><meta property="og:url" content="${new URL('articles.html', site).href}">
   <link rel="icon" href="Images/logo.png"><link rel="alternate" type="application/rss+xml" title="Articles by Saumya Bhandari" href="feed.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><script defer src="script.js"></script><script defer src="articles.js"></script>
   <script type="application/ld+json">${json(structured)}</script>
 </head><body>
-<a class="skip-link" href="#main-content">Skip to articles</a>${header}
+<a class="skip-link" href="#main-content">Skip to articles</a>${pageHeader(true)}
 <main id="main-content" class="catalog-page"><div class="container">
   <header class="catalog-header"><p class="eyebrow section-tag">THE OPEN NOTEBOOK</p><h1>A place for<br>unfinished questions<span class="gold-period">.</span></h1><p>Essays, explanations, and research on intelligence, physics, and philosophy. Follow a question from its first sketch to a full paper.</p><div class="catalog-header-bottom"><span>${published.length} articles &amp; counting</span><a href="feed.xml">Subscribe via RSS <span aria-hidden="true">↗</span></a></div></header>
   <div class="catalog-toolbar" data-article-controls hidden>
@@ -126,7 +128,7 @@ const feed = `<?xml version="1.0" encoding="UTF-8"?>
 </channel></rss>
 `;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'articles.html', 'career-snapshots.html', ...published.map(entry => entry.path)].map(url => `\n<url><loc>${new URL(url, site).href}</loc></url>`).join('')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'articles.html', 'career-snapshots.html', ...engineering.map(entry => entry.path), ...published.map(entry => entry.path)].map(url => `\n<url><loc>${new URL(url, site).href}</loc></url>`).join('')}
 </urlset>
 `;
 
@@ -150,6 +152,49 @@ if (generatedHome.includes(timelineStart) || generatedHome.includes(timelineEnd)
   outputs.set('index.html', generatedHome.slice(0, generatedHome.indexOf(timelineStart) + timelineStart.length) + '\n' + timeline + '\n' + generatedHome.slice(generatedHome.indexOf(timelineEnd)));
 }
 
+// Reuse the career navigation, page shell and fingerprinted assets for project notes.
+for (const filename of ['index.html', 'career-snapshots.html']) {
+  const page = outputs.get(filename) ?? fs.readFileSync(path.join(root, filename), 'utf8');
+  const region = /<!-- NOTES:START -->[\s\S]*?<!-- NOTES:END -->/g;
+  if (page.match(region)?.length !== 1) fail(`${filename}: expected one engineering notes region`);
+  outputs.set(filename, page.replace(region, `<!-- NOTES:START -->\n${engineeringLinks()}\n<!-- NOTES:END -->`));
+}
+for (const entry of engineering) {
+  if (!/^[a-z0-9-]+\.html$/.test(entry.path) || outputs.has(entry.path) || paths.has(entry.path)) {
+    fail(`Duplicate or unsafe engineering path: ${entry.path}`);
+  }
+  outputs.set(entry.path, renderEngineering(entry, { site, author: manifest.author, header: pageHeader(), footer }));
+}
+
+// Preserve publication dates and other fields supplied by the manuscript builder.
+// For older essays the manifest provides the headline and social preview.
+for (const entry of published) {
+  const html = fs.readFileSync(path.join(root, entry.path), 'utf8');
+  const author = { '@type': 'Person', '@id': new URL('#person', site).href, name: manifest.author, url: site.href };
+  const result = html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head => {
+    head = head.replace(/<!-- ARTICLE:META -->[\s\S]*?<!-- \/ARTICLE:META -->\s*/g, '');
+    const extra = [];
+    if (!head.includes('property="og:url"')) {
+      extra.push(`<meta property="og:type" content="article"><meta property="og:url" content="${entry.url}">`,
+        `<meta property="og:title" content="${escape(entry.title)}"><meta property="og:description" content="${escape(entry.summary)}">`);
+    }
+    if (head.includes('type="application/ld+json"')) {
+      head = head.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (tag, raw) => {
+        const schema = JSON.parse(raw);
+        if (schema['@type'] !== 'Article') return tag;
+        return `<script type="application/ld+json">${json({ ...schema, author, url: entry.url })}</script>`;
+      });
+    } else {
+      const article = { '@context': 'https://schema.org', '@type': 'Article', headline: entry.title,
+        description: entry.summary, url: entry.url, author, inLanguage: 'en',
+        ...(entry.published.length === 10 ? { datePublished: entry.published } : {}) };
+      extra.push(`<script type="application/ld+json">${json(article)}</script>`);
+    }
+    return extra.length ? head.replace('</head>', `<!-- ARTICLE:META -->${extra.join('\n')}<!-- /ARTICLE:META -->\n</head>`) : head;
+  });
+  outputs.set(entry.path, result);
+}
+
 syncAssetFiles({ check });
 const stale = [];
 for (const [filename, raw] of outputs) {
@@ -162,4 +207,4 @@ for (const [filename, raw] of outputs) {
 }
 if (stale.length) fail(`Generated content is stale: ${stale.join(', ')}. Run node scripts/build-content.mjs`);
 syncPageAssets({ check, skip: [...outputs.keys()] });
-console.log(`${check ? 'Verified' : 'Built'} ${published.length} published articles, ${featured.length} featured cards, RSS, and sitemap. Drafts excluded: ${entries.length - published.length}.`);
+console.log(`${check ? 'Verified' : 'Built'} ${published.length} published articles, ${engineering.length} engineering notes, ${featured.length} featured cards, RSS, and sitemap. Drafts excluded: ${entries.length - published.length}.`);

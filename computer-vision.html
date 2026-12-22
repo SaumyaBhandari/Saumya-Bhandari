@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Computer Vision Engineer in Nepal | Saumya Bhandari</title>
+  <meta name="description" content="Explore Saumya Bhandari’s computer vision projects, from ball tracking on iOS with Core ML to image segmentation and virtual staging for real estate.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="canonical" href="https://www.saumyabhandari.com.np/computer-vision.html">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Saumya Bhandari">
+  <meta property="og:title" content="Computer Vision Engineer in Nepal | Saumya Bhandari"><meta property="og:description" content="Explore Saumya Bhandari’s computer vision projects, from ball tracking on iOS with Core ML to image segmentation and virtual staging for real estate.">
+  <meta property="og:url" content="https://www.saumyabhandari.com.np/computer-vision.html"><meta property="og:image" content="https://www.saumyabhandari.com.np/Images/optimized/pointref.webp">
+  <meta property="og:image:alt" content="PointRef tracking a doubles pickleball rally on an indoor court">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="Images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.76089841d23c03f8.css"><link rel="stylesheet" href="assets/engineering.4be360b62bd3d747.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://www.saumyabhandari.com.np/computer-vision.html#article","url":"https://www.saumyabhandari.com.np/computer-vision.html","headline":"Computer vision on the court and in the living room","description":"Explore Saumya Bhandari’s computer vision projects, from ball tracking on iOS with Core ML to image segmentation and virtual staging for real estate.","inLanguage":"en","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"mainEntityOfPage":"https://www.saumyabhandari.com.np/computer-vision.html","isPartOf":{"@id":"https://www.saumyabhandari.com.np/#website"},"image":"https://www.saumyabhandari.com.np/Images/optimized/pointref.webp"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saumya Bhandari","item":"https://www.saumyabhandari.com.np/"},{"@type":"ListItem","position":2,"name":"Career","item":"https://www.saumyabhandari.com.np/career-snapshots.html"},{"@type":"ListItem","position":3,"name":"Computer vision","item":"https://www.saumyabhandari.com.np/computer-vision.html"}]}]}</script><script src="assets/script.e92d7756e3ff6387.js" defer></script>
+<link rel="stylesheet" href="assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to project note</a>
+<header class="navbar" id="navbar"><div class="nav-container">
+  <a class="nav-logo" href="./"><img class="logo-mark" src="Images/logo.png" width="50" height="30" alt=""><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+  <button class="nav-toggle" id="mobile-menu" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+  <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation"><a class="nav-link" href="./">Overview</a><a class="nav-link" href="articles.html">Articles</a><a class="nav-link" href="career-snapshots.html">Career</a><a class="nav-link" href="./#about">About</a><a class="nav-link nav-contact" href="./#contact">Let’s talk <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="container note-page" id="main-content">
+  <nav class="note-trail" aria-label="Breadcrumb"><a href="./">Saumya Bhandari</a> / <a href="career-snapshots.html">Career</a> / <span aria-current="page">Computer vision</span></nav>
+  <article>
+    <header class="note-heading">
+      <p class="eyebrow">Engineering notes</p>
+      <h1>Computer vision on the court and in the living room<span class="gold-period">.</span></h1>
+      <p class="note-lead">I’m a computer vision engineer in Kathmandu, Nepal. Two of my projects start with a photograph and a deceptively simple question. Where does the court end? Where does the wall begin?</p>
+      <p class="note-author"><a href="./#about" rel="author">Saumya Bhandari</a> · Kathmandu, Nepal</p>
+    </header>
+    <div class="note-text">
+      <section id="tracking">
+        <h2>Was the ball in?</h2>
+        <p>Freeze a video of a pickleball rally just before the bounce. The ball may appear to be over the sideline. It is still in the air, though, and the camera is looking at the court from an angle. Mapping the ball straight onto the floor at that moment gives the wrong location.</p>
+        <figure><img src="Images/optimized/pointref.webp" width="1200" height="680" alt="Player poses and an in-bounds call over a doubles pickleball rally"><figcaption>PointRef · The camera view, player tracking and an on-court call.</figcaption></figure>
+        <p>As a computer vision advisor to <a href="career-snapshots.html#career-2">PointRef</a>, I worked on camera calibration, custom YOLO detectors and ball tracking. I estimated the camera’s pose using known points on the court, which measures 20 by 44 feet. A homography then maps points on the playing surface into court coordinates.</p>
+        <p>Timing matters as much as geometry. I fitted short segments of the ball’s trajectory and looked for a reversal in vertical motion. A paddle strike can produce a similar change, so the algorithm also needed to reject paddle contacts. I converted the PyTorch models to Core ML for inference in the Swift iOS app.</p>
+      </section>
+      <section id="staging">
+        <h2>Can you furnish a room without moving a window?</h2>
+        <figure><img src="Images/optimized/staging.webp" width="1200" height="417" alt="The same room before and after virtual staging, with the window frames and ceiling intact" loading="lazy"><figcaption>PadStyler · Compare the window frames and the edges of the ceiling across the two images.</figcaption></figure>
+        <p>For <a href="career-snapshots.html#career-3">PadStyler</a>, I combined SegFormer segmentation, YOLO object detection and MiDaS depth estimates. Together these gave the image generator a mask of the area it could change.</p>
+        <p>For a wall repaint, for example, start with the wall mask and subtract the window frames, trim and objects in front of it. A small error around a narrow strip of molding can spoil the result even if the model labels nearly every pixel correctly.</p>
+      </section>
+      <section id="testing">
+        <h2>What I’d measure first</h2>
+        <p>For a tracking system, I’d separate the timing error at the bounce from the distance error on the court and check rallies near the line. For a room editor, I’d compare the original and generated pixels just outside the edit mask. Both tests focus on the boundary where a small error matters to the person using the product.</p>
+      </section>
+    </div>
+  </article>
+  <aside class="note-contact" aria-label="Discuss a project">
+    <p>What must the camera detect, and where will the model run? A description of a difficult frame is a good place to begin.</p>
+    <a class="text-link" href="mailto:saumyabhandary22@gmail.com">Email Saumya <span aria-hidden="true">↗</span></a>
+  </aside>
+  <nav class="engineering-links" aria-label="Engineering notes"><span>More notes</span><a href="software-development-nepal.html">Software development in Nepal <span aria-hidden="true">↗</span></a><a href="rag-ai-agents.html">RAG and AI agents <span aria-hidden="true">↗</span></a><a href="voice-ai.html">Voice AI <span aria-hidden="true">↗</span></a></nav>
+</main>
+<footer class="site-footer"><div class="container footer-main"><a href="./" class="footer-brand">Saumya Bhandari<span class="gold-period">.</span></a><p>Building with intent. Thinking with curiosity.</p><nav aria-label="Footer navigation"><a href="articles.html">Articles</a><a href="career-snapshots.html">Career</a><a href="feed.xml">RSS</a><a href="cv.pdf" target="_blank" rel="noopener">CV ↗</a></nav></div><div class="container footer-bottom"><span>© <span data-current-year>2026</span> Saumya Bhandari</span><span>Kathmandu, Nepal <span class="footer-dot" aria-hidden="true">·</span> Open to the world</span><a href="#main-content">Back to top ↑</a></div></footer>
+</body></html>

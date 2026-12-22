@@ -35,7 +35,8 @@ reading times from the article bodies, and produces:
 - The three featured cards between the article markers in `index.html`.
 - The homepage timeline from `content/timeline.html`.
 - `feed.xml`: an RSS feed of published articles.
-- `sitemap.xml`: the main pages and published article URLs.
+- Four engineering notes and their links on the homepage and career page.
+- `sitemap.xml`: each public page at its preferred HTTPS address.
 - Content-hashed CSS and JavaScript in `assets/`, with matching references on every page.
 
 All article links and content remain available without JavaScript. Search,
@@ -60,6 +61,18 @@ scripts. Existing mathematical articles retain their original rendering tools.
 | `assets/` | Generated, versioned copies of browser styles and scripts |
 | `articles-src/` | Publishing template, source manuscripts, and context-paper builder |
 | `papers/` | Original research PDFs |
+
+## Publishing engineering notes
+
+Edit `content/engineering.mjs` for project copy and `engineering.css` for presentation.
+The builder renders each note with shared navigation, author information and
+links to related work. It also synchronizes the two notes menus, adds missing
+article metadata and includes the notes in the sitemap. Use one page per
+distinct subject. Link to the homepage with `./` at the root or `../` in a reader.
+
+Run both checks below after rebuilding. They check canonical addresses, structured
+data, linked sections and the list of public pages. In Search Console, compare
+non-branded queries by landing page and country over equal reporting periods.
 
 ## The two-part Context-Lifted Predictive States edition
 

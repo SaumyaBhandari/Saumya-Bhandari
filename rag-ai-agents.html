@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RAG &amp; AI Agent Development in Nepal | Saumya Bhandari</title>
+  <meta name="description" content="How Saumya Bhandari builds AI agents in Kathmandu, Nepal, with document retrieval, MCP tools and knowledge graphs for research and compliance reviews.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="canonical" href="https://www.saumyabhandari.com.np/rag-ai-agents.html">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Saumya Bhandari">
+  <meta property="og:title" content="RAG &amp; AI Agent Development in Nepal | Saumya Bhandari"><meta property="og:description" content="How Saumya Bhandari builds AI agents in Kathmandu, Nepal, with document retrieval, MCP tools and knowledge graphs for research and compliance reviews.">
+  <meta property="og:url" content="https://www.saumyabhandari.com.np/rag-ai-agents.html"><meta property="og:image" content="https://www.saumyabhandari.com.np/Images/Image_Landing.png">
+  <meta property="og:image:alt" content="Saumya Bhandari">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="Images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.76089841d23c03f8.css"><link rel="stylesheet" href="assets/engineering.4be360b62bd3d747.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://www.saumyabhandari.com.np/rag-ai-agents.html#article","url":"https://www.saumyabhandari.com.np/rag-ai-agents.html","headline":"RAG and AI agents for document research","description":"How Saumya Bhandari builds AI agents in Kathmandu, Nepal, with document retrieval, MCP tools and knowledge graphs for research and compliance reviews.","inLanguage":"en","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"mainEntityOfPage":"https://www.saumyabhandari.com.np/rag-ai-agents.html","isPartOf":{"@id":"https://www.saumyabhandari.com.np/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saumya Bhandari","item":"https://www.saumyabhandari.com.np/"},{"@type":"ListItem","position":2,"name":"Career","item":"https://www.saumyabhandari.com.np/career-snapshots.html"},{"@type":"ListItem","position":3,"name":"RAG and AI agents","item":"https://www.saumyabhandari.com.np/rag-ai-agents.html"}]}]}</script><script src="assets/script.e92d7756e3ff6387.js" defer></script>
+<link rel="stylesheet" href="assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to project note</a>
+<header class="navbar" id="navbar"><div class="nav-container">
+  <a class="nav-logo" href="./"><img class="logo-mark" src="Images/logo.png" width="50" height="30" alt=""><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+  <button class="nav-toggle" id="mobile-menu" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+  <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation"><a class="nav-link" href="./">Overview</a><a class="nav-link" href="articles.html">Articles</a><a class="nav-link" href="career-snapshots.html">Career</a><a class="nav-link" href="./#about">About</a><a class="nav-link nav-contact" href="./#contact">Let’s talk <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="container note-page" id="main-content">
+  <nav class="note-trail" aria-label="Breadcrumb"><a href="./">Saumya Bhandari</a> / <a href="career-snapshots.html">Career</a> / <span aria-current="page">RAG and AI agents</span></nav>
+  <article>
+    <header class="note-heading">
+      <p class="eyebrow">Engineering notes</p>
+      <h1>RAG and AI agents for document research<span class="gold-period">.</span></h1>
+      <p class="note-lead">A research assistant needs to show where an answer came from. In my work on Giles, SelfCompl.ai and SignalDX, the difficult part was deciding which evidence belonged to the question.</p>
+      <p class="note-author"><a href="./#about" rel="author">Saumya Bhandari</a> · Kathmandu, Nepal</p>
+    </header>
+    <div class="note-text">
+      <section id="retrieval">
+        <h2>When the right passage is in the wrong document</h2>
+        <p>Suppose a reviewer asks whether an expense needed approval in March. The newest handbook says yes. The version that applied in March says no. Both paragraphs are excellent matches for the question. Only one answers it.</p>
+        <p>In retrieval-augmented generation (RAG), a search step supplies evidence to a language model. For this example, I’d filter by the policy’s effective dates and the reviewer’s scope before comparing passages. The answer should include the section and version so a reviewer can check it. If the archive starts in April, the system should flag the gap.</p>
+        <p>At <a href="career-snapshots.html#career-4">SelfCompl.ai</a>, I designed retrieval and review workflows for compliance audits. The pipeline used AWS Textract to read documents, Pinecone for vector search and PostgreSQL to keep structured records. Human feedback and audit trails were part of the design.</p>
+      </section>
+      <section id="agents">
+        <h2>Giving agents a common subject</h2>
+        <p>At <a href="career-snapshots.html#career-1">Giles</a>, I built tools using the Model Context Protocol (MCP) to search European health technology assessments. Different research agents could query different sources at the same time. They had to agree on the treatment being compared before their results could be combined.</p>
+        <p>I separated the job of coordinating the search from the work of looking up individual sources. A queue regulates calls to the language model, and a record of each step makes it possible to inspect a partial run. The document pipeline uses Qdrant and can resume an interrupted import.</p>
+      </section>
+      <section id="graphs">
+        <h2>When to use a knowledge graph</h2>
+        <p>For <a href="career-snapshots.html#career-6">SignalDX</a>, a query could span a test, an indication and a coverage policy. I used Neo4j and Cypher to follow the relationships between them. This is a use case for graph-based retrieval, or GraphRAG.</p>
+        <dl class="trace">
+          <dt>Passage search</dt><dd>Find the paragraph that describes an exception, even when the question uses different words.</dd>
+          <dt>Graph traversal</dt><dd>Follow the links from a specific code to a related policy and its conditions.</dd>
+          <dt>Review</dt><dd>Open the source behind each claim. Flag any missing link or conflicting version for a person to resolve.</dd>
+        </dl>
+        <p>To evaluate an assistant, I’d score whether it found the right source separately from whether its final answer stayed faithful to that source. That distinction tells me which part to fix first.</p>
+      </section>
+    </div>
+  </article>
+  <aside class="note-contact" aria-label="Discuss a project">
+    <p>What question does your team ask repeatedly? Share an anonymized example and what a well-supported answer would need to include.</p>
+    <a class="text-link" href="mailto:saumyabhandary22@gmail.com">Email Saumya <span aria-hidden="true">↗</span></a>
+  </aside>
+  <nav class="engineering-links" aria-label="Engineering notes"><span>More notes</span><a href="software-development-nepal.html">Software development in Nepal <span aria-hidden="true">↗</span></a><a href="computer-vision.html">Computer vision <span aria-hidden="true">↗</span></a><a href="voice-ai.html">Voice AI <span aria-hidden="true">↗</span></a></nav>
+</main>
+<footer class="site-footer"><div class="container footer-main"><a href="./" class="footer-brand">Saumya Bhandari<span class="gold-period">.</span></a><p>Building with intent. Thinking with curiosity.</p><nav aria-label="Footer navigation"><a href="articles.html">Articles</a><a href="career-snapshots.html">Career</a><a href="feed.xml">RSS</a><a href="cv.pdf" target="_blank" rel="noopener">CV ↗</a></nav></div><div class="container footer-bottom"><span>© <span data-current-year>2026</span> Saumya Bhandari</span><span>Kathmandu, Nepal <span class="footer-dot" aria-hidden="true">·</span> Open to the world</span><a href="#main-content">Back to top ↑</a></div></footer>
+</body></html>

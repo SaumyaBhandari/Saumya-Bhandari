@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Voice AI Developer in Nepal | Saumya Bhandari</title>
+  <meta name="description" content="Inside a voice AI receptionist built with Twilio, WebSockets and FastAPI. Saumya Bhandari explains response time, call isolation and calendar booking.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="canonical" href="https://www.saumyabhandari.com.np/voice-ai.html">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Saumya Bhandari">
+  <meta property="og:title" content="Voice AI Developer in Nepal | Saumya Bhandari"><meta property="og:description" content="Inside a voice AI receptionist built with Twilio, WebSockets and FastAPI. Saumya Bhandari explains response time, call isolation and calendar booking.">
+  <meta property="og:url" content="https://www.saumyabhandari.com.np/voice-ai.html"><meta property="og:image" content="https://www.saumyabhandari.com.np/Images/Image_Landing.png">
+  <meta property="og:image:alt" content="Saumya Bhandari">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="Images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.76089841d23c03f8.css"><link rel="stylesheet" href="assets/engineering.4be360b62bd3d747.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://www.saumyabhandari.com.np/voice-ai.html#article","url":"https://www.saumyabhandari.com.np/voice-ai.html","headline":"Building a voice AI receptionist","description":"Inside a voice AI receptionist built with Twilio, WebSockets and FastAPI. Saumya Bhandari explains response time, call isolation and calendar booking.","inLanguage":"en","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"mainEntityOfPage":"https://www.saumyabhandari.com.np/voice-ai.html","isPartOf":{"@id":"https://www.saumyabhandari.com.np/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Saumya Bhandari","item":"https://www.saumyabhandari.com.np/"},{"@type":"ListItem","position":2,"name":"Career","item":"https://www.saumyabhandari.com.np/career-snapshots.html"},{"@type":"ListItem","position":3,"name":"Voice AI","item":"https://www.saumyabhandari.com.np/voice-ai.html"}]}]}</script><script src="assets/script.e92d7756e3ff6387.js" defer></script>
+<link rel="stylesheet" href="assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to project note</a>
+<header class="navbar" id="navbar"><div class="nav-container">
+  <a class="nav-logo" href="./"><img class="logo-mark" src="Images/logo.png" width="50" height="30" alt=""><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+  <button class="nav-toggle" id="mobile-menu" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+  <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation"><a class="nav-link" href="./">Overview</a><a class="nav-link" href="articles.html">Articles</a><a class="nav-link" href="career-snapshots.html">Career</a><a class="nav-link" href="./#about">About</a><a class="nav-link nav-contact" href="./#contact">Let’s talk <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="container note-page" id="main-content">
+  <nav class="note-trail" aria-label="Breadcrumb"><a href="./">Saumya Bhandari</a> / <a href="career-snapshots.html">Career</a> / <span aria-current="page">Voice AI</span></nav>
+  <article>
+    <header class="note-heading">
+      <p class="eyebrow">Engineering notes</p>
+      <h1>Building a voice AI receptionist<span class="gold-period">.</span></h1>
+      <p class="note-lead">The most interesting part of a booking call is the moment someone changes their mind. At Ordaana I built the software connecting live phone audio, a voice model and the systems that record the appointment.</p>
+      <p class="note-author"><a href="./#about" rel="author">Saumya Bhandari</a> · Kathmandu, Nepal</p>
+    </header>
+    <div class="note-text">
+      <section id="call">
+        <h2>One correction, two different actions</h2>
+        <p>Consider this short example of a booking call. Assume the caller has already chosen a service. Their first question gives the assistant enough information to search. It still needs the caller’s agreement before it can book.</p>
+        <dl class="trace dialogue">
+          <dt>Caller</dt><dd>“Do you have anything on Friday afternoon?”</dd>
+          <dt>Assistant</dt><dd>“There’s a slot at three. Would you like me to book it?”</dd>
+          <dt>Caller</dt><dd>“Actually, could we do Monday instead?”</dd>
+        </dl>
+        <p>If Friday’s search returns late, it mustn’t replace Monday’s options. A useful way to test this is to delay one calendar response deliberately and check which slot the assistant offers. Repeat the test after a reconnect and check the calendar for duplicate reservations.</p>
+      </section>
+      <section id="audio">
+        <h2>Getting the first reply back quickly</h2>
+        <p>For the Ordaana pilot, I connected Twilio and the voice model through a FastAPI service. A full-duplex WebSocket carried audio in both directions. Commands that arrived before speech began could wait in a queue, and the service loaded the right business context for each call.</p>
+        <p>The first response took <strong>400–800 milliseconds</strong> in this implementation. That figure, recorded in my <a href="cv.pdf">engineering CV</a>, measures the first reply. A calendar lookup and a confirmed booking have their own timing.</p>
+      </section>
+      <section id="sessions">
+        <h2>Keeping two conversations separate</h2>
+        <p>I built session isolation, structured lead capture and calendar integrations with Google Calendar and Cal.com. SQLite and SQLModel stored conversation state so a session could resume. Each caller’s details and selected appointment belong to that session.</p>
+        <p>A test I like is to run two fictional calls at once, both asking for the same slot. Give the callers different names and change the day on just one call. Check the spoken confirmation, the calendar entry and the saved record together. A fluent transcript alone can hide an incorrect booking.</p>
+        <p>For another example of work that must survive a retry, see <a href="software-development-nepal.html#retries">how I test a background job</a>.</p>
+      </section>
+    </div>
+  </article>
+  <aside class="note-contact" aria-label="Discuss a project">
+    <p>What should happen when a caller changes their mind? A fictional call transcript helps define which steps the assistant can handle and when a person should take over.</p>
+    <a class="text-link" href="mailto:saumyabhandary22@gmail.com">Email Saumya <span aria-hidden="true">↗</span></a>
+  </aside>
+  <nav class="engineering-links" aria-label="Engineering notes"><span>More notes</span><a href="software-development-nepal.html">Software development in Nepal <span aria-hidden="true">↗</span></a><a href="rag-ai-agents.html">RAG and AI agents <span aria-hidden="true">↗</span></a><a href="computer-vision.html">Computer vision <span aria-hidden="true">↗</span></a></nav>
+</main>
+<footer class="site-footer"><div class="container footer-main"><a href="./" class="footer-brand">Saumya Bhandari<span class="gold-period">.</span></a><p>Building with intent. Thinking with curiosity.</p><nav aria-label="Footer navigation"><a href="articles.html">Articles</a><a href="career-snapshots.html">Career</a><a href="feed.xml">RSS</a><a href="cv.pdf" target="_blank" rel="noopener">CV ↗</a></nav></div><div class="container footer-bottom"><span>© <span data-current-year>2026</span> Saumya Bhandari</span><span>Kathmandu, Nepal <span class="footer-dot" aria-hidden="true">·</span> Open to the world</span><a href="#main-content">Back to top ↑</a></div></footer>
+</body></html>

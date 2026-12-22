@@ -9,6 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { engineering } from '../content/engineering.mjs';
 import path from 'node:path';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
@@ -106,6 +107,22 @@ try {
   console.log('PASS: a returning visitor with the previous CSS and JS cached receives the current design.');
   console.log('PASS: horizontal article cards, bounded thumbnails, mobile menu, Escape, focus, and responsive widths.');
   console.log(JSON.stringify({ legacyAssetsCached: assetRequests.filter(r => r.phase === 'legacy').map(r => r.url), currentAssetsFetched: assetRequests.filter(r => r.phase === 'current').map(r => r.url) }, null, 2));
+  // Check the actual topic links and their rendered pages at both breakpoints.
+  const notes = await page.locator('#projects .engineering-links a').evaluateAll(links => links.map(link => link.href));
+  assert.equal(notes.length, engineering.length);
+  for (const href of notes) {
+    assert.equal(new URL(href).origin, origin);
+    await page.goto(href, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert(await page.locator('article h1').isVisible(), `Missing heading on ${href}`);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow at ${width}px on ${href}`);
+      assert.equal(await page.locator('a[rel="author"]').count(), 1);
+    }
+  }
+  assert.deepEqual(errors, [], 'Project notes must not throw JavaScript errors');
+  console.log('PASS: engineering pages at 320, 390, 1024 and 1440px.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
