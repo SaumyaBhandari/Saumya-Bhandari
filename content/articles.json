@@ -3,6 +3,20 @@
   "author": "Saumya Bhandari",
   "articles": [
     {
+      "id": "wiseyak-chest-xray-reports",
+      "path": "engineering/wiseyak-chest-xray-reports.html",
+      "title": "From Chest X-rays to Radiology Reports at Wiseyak",
+      "summary": "My DenseNet reached 0.911 AUROC. Then I tried to teach GPT-2 to describe what the network saw, and two radiologists helped me choose a different image encoder.",
+      "topic": "Wiseyak · Computer vision",
+      "tags": [
+        "Explanation"
+      ],
+      "published": "2026-12-28",
+      "status": "published",
+      "featured": null,
+      "art": "states"
+    },
+    {
       "id": "wiseyak-tomato-leaf-classification",
       "path": "engineering/wiseyak-tomato-leaf-classification.html",
       "title": "The Tomato Leaf Classifier That Scored 99.95% and Failed in the Field",
