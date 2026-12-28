@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="../assets/style.76089841d23c03f8.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>The Tomato Leaf Classifier That Scored 99.95% and Failed in the Field | Saumya Bhandari</title>
+  <meta name="description" content="Farmers sent photos of whole plants. My classifier expected one leaf on grey. Changing what the model saw brought field accuracy from below 70% to 91% before I retrained it.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="icon" href="../Images/logo.png">
+  
+  <link rel="stylesheet" href="../assets/editorial.e32491e2a288d0a4.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="canonical" href="https://www.saumyabhandari.com.np/engineering/wiseyak-tomato-leaf-classification.html"><link rel="stylesheet" href="../assets/reader.82cb4ba42839e38a.css"><script src="../assets/script.e92d7756e3ff6387.js" defer></script><script src="../assets/reader.43bb5d7249638f1f.js" defer></script><!-- ARTICLE:META --><meta property="og:type" content="article"><meta property="og:url" content="https://www.saumyabhandari.com.np/engineering/wiseyak-tomato-leaf-classification.html">
+<meta property="og:title" content="The Tomato Leaf Classifier That Scored 99.95% and Failed in the Field"><meta property="og:description" content="Farmers sent photos of whole plants. My classifier expected one leaf on grey. Changing what the model saw brought field accuracy from below 70% to 91% before I retrained it.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The Tomato Leaf Classifier That Scored 99.95% and Failed in the Field","description":"Farmers sent photos of whole plants. My classifier expected one leaf on grey. Changing what the model saw brought field accuracy from below 70% to 91% before I retrained it.","url":"https://www.saumyabhandari.com.np/engineering/wiseyak-tomato-leaf-classification.html","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"inLanguage":"en","datePublished":"2026-12-28"}</script><!-- /ARTICLE:META -->
+<link rel="stylesheet" href="../assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head><body class="reader-page" id="top"><a class="skip-link" href="#main-content">Skip to article</a><header class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="../" class="nav-logo" aria-label="Saumya Bhandari, home"><img src="../Images/logo.png" alt="" class="logo-mark" width="50" height="30"><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+    <button type="button" class="nav-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+    <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+      <a href="../" class="nav-link">Overview</a>
+      <a href="../articles.html" class="nav-link active" aria-current="true">Articles</a>
+      <a href="../career-snapshots.html" class="nav-link">Career</a>
+      <a href="../#about" class="nav-link">About</a>
+      <a href="../#contact" class="nav-link nav-contact">Let’s talk <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header><!-- READER-BEFORE:START --><div class="reader-progress" aria-hidden="true"><span></span></div><!-- READER-BEFORE:END --><main>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Wiseyak / 02 · Plant disease classification</div>
+      <h1>The Tomato Leaf Classifier That Scored 99.95% and Failed in the Field</h1>
+      <p class="deck">Farmers sent photos of whole plants. My classifier expected one leaf on grey. Changing what the model saw brought field accuracy from below 70% to 91% before I retrained it.</p>
+      <div class="byline">Saumya Bhandari · 28 December 2026</div>
+    </div>
+  </div>
+  <!-- READER-TOOLS:START --><div class="reader-tools-wrap"><div class="reader-tools"><span class="reader-duration">4 min read</span><span class="reader-tools-rule" aria-hidden="true"></span><span class="reader-format">Essay & explanation</span><button class="reader-copy" type="button" data-copy-article hidden>Copy article link <span aria-hidden="true">↗</span></button><span class="reader-copy-status" role="status" aria-live="polite"></span></div></div><!-- READER-TOOLS:END --><div class="reader-layout"><aside class="reader-sidebar" aria-label="Article contents"><details class="reading-toc" open><summary>On this page <span aria-hidden="true">⌄</span></summary><ol><li><a href="#field">What came back from the field</a></li><li><a href="#leaves">Could I do the work we’d asked farmers to do?</a></li><li><a href="#annotation">Building a dataset from field photos</a></li><li><a href="#training">Teaching the network to ignore the camera setup</a></li></ol></details><a href="../articles.html" class="reader-library-link"><span aria-hidden="true">←</span> All articles</a></aside><article id="main-content">
+<p>We asked farmers to cut a leaf off a tomato plant, lay it on a plain background and take a picture. Looking back, that was quite a lot to ask of someone standing in a field with a phone.</p>
+<p>It made perfect sense to me at the time. Here’s what my model had learned from.</p>
+<figure style="margin:2em 0"><a href="../Images/tomato-plantvillage.png"><img src="../Images/tomato-plantvillage.png" alt="Two PlantVillage samples, one yellow-green leaf and one darker green leaf, each photographed on grey" loading="lazy" style="display:block;width:100%;max-width:330px;height:auto;margin:auto;border-radius:10px"></a><figcaption style="font-size:.9em;margin-top:.65em">Fig. 1 · Two tomato leaves from PlantVillage. Even the shadows around their edges turned out to be worth paying attention to.</figcaption></figure>
+<h2 id="field">What came back from the field</h2>
+<p>At Wiseyak, I built a variation of EfficientNet with extra channels and larger embedding layers. I wanted it to run efficiently on a CPU. I trained it using PlantVillage images, and on our 20-class tomato disease task I measured <strong>99.95% accuracy</strong> in the controlled evaluation.</p>
+<p>Then we worked with GeoKrishi to deploy the application. This is the kind of photograph we started getting back.</p>
+<figure style="margin:2em 0"><a href="../Images/tomato-geokrishi.png"><img src="../Images/tomato-geokrishi.png" alt="A tomato plant photographed from above, with overlapping leaves, stems and exposed soil" loading="lazy" style="display:block;width:100%;max-width:580px;height:auto;margin:auto;border-radius:10px"></a><figcaption style="font-size:.9em;margin-top:.65em">Fig. 2 · A field photo from GeoKrishi. Which leaf would you send to the classifier?</figcaption></figure>
+<p>Our field accuracy fell <strong>below 70%</strong>. The farmer had taken a perfectly reasonable picture of a tomato plant. But when I resized that picture for EfficientNet, a leaf that would have filled the training image might occupy just a corner. And there could be healthy and diseased leaves in the same shot.</p>
+<h2 id="leaves">Could I do the work we’d asked farmers to do?</h2>
+<p>I kept coming back to those two grey backgrounds. What if I could take the farmer’s photo and turn it into a collection of pictures that looked like the ones in PlantVillage?</p>
+<p>Meta’s research team had released <a href="https://arxiv.org/abs/2304.02643">Segment Anything</a> (SAM). The feature I needed was surprisingly simple. Give the model a rectangle around an object and it could return a mask tracing that object. I could get another model to draw the rectangles.</p>
+<p>I used YOLOv8n to find leaves and passed each bounding box to <a href="https://arxiv.org/abs/2306.14289">MobileSAM</a>, a lightweight version of SAM. I used each mask to cut out a leaf, placed it on grey and added a slightly darker grey shadow along its edge. That little detail came straight from looking at the training photos.</p>
+<p>One field photo could now give me a dozen separate inputs if I found a dozen leaves. I ran each through <strong>the same EfficientNet, with the same weights</strong>. Field accuracy rose to <strong>91%</strong>.</p>
+<p>That was my favourite result of the project. I could measure how much of the problem came from the gap between the pictures we trained on and the pictures we received. We’d narrowed that gap before touching the classifier.</p>
+<h2 id="annotation">Building a dataset from field photos</h2>
+<p>Once I could extract individual leaves, I had a way to build the dataset I wished I’d had at the start. GeoKrishi supplied the field photographs. Plant pathology PhD candidates at Madan Bhandari University helped us annotate them.</p>
+<figure style="margin:2em 0"><a href="../Images/tomato-annotation.png"><img src="../Images/tomato-annotation.png" alt="Annotation pipeline showing whole-image and tiled detection, segmentation, leaf cutouts, labels and the combined database" loading="lazy" style="display:block;width:100%;max-width:1000px;height:auto;margin:auto;border-radius:10px"></a><figcaption style="font-size:.9em;margin-top:.65em">Fig. 3 · My annotation workflow. Open the image to see how each leaf stays linked to its location in the original photograph.</figcaption></figure>
+<p>I ran detection on the whole photograph and on a grid of enlarged patches. A small leaf near the edge of the original might fill much of a patch. I mapped the boxes back to the original coordinates so we could trace a cutout back to the plant it came from.</p>
+<p>We kept healthy examples too. Working with the plant pathology team taught me a lot about what I was looking at. Even the annotation form made me think harder. It had separate places for disease, severity, pests and nutrient deficiency. A yellow leaf alone doesn’t tell you which box to fill in.</p>
+<h2 id="training">Teaching the network to ignore the camera setup</h2>
+<p>Putting a leaf on grey couldn’t undo the lighting, focus or angle of the original shot. I wanted to see whether the network could learn to ignore more of those differences.</p>
+<p>I added a small second head to the CNN. The original head predicted the disease class. The new one tried to answer a different question about the same features. Did this leaf come from PlantVillage or GeoKrishi?</p>
+<figure style="margin:2em 0"><a href="../Images/tomato-dann.png"><img src="../Images/tomato-dann.png" alt="Shared feature extractor feeding a label predictor and a domain classifier through gradient reversal" loading="lazy" style="display:block;width:100%;max-width:1000px;height:auto;margin:auto;border-radius:10px"></a><figcaption style="font-size:.9em;margin-top:.65em">Fig. 4 · The domain-adversarial architecture from <a href="https://jmlr.org/papers/v17/15-239.html">Ganin et al., Domain-Adversarial Training of Neural Networks</a> (2016).</figcaption></figure>
+<p>The trick was in the backward pass. I trained the domain head to identify the source correctly, but reversed its gradient on the way back to the shared feature extractor. That pushed the extractor to keep features useful for recognising disease while making the source harder to identify.</p>
+<p>With the leaf extraction pipeline and domain-adversarial training together, we measured <strong>98.69% accuracy</strong> in our final project evaluation. These figures come from different stages of our project, across controlled images and field data. I wouldn’t treat them as four runs on one fixed test set.</p>
+<p>I still think about that first instruction we gave farmers. We’d asked them to recreate our training dataset, one leaf at a time. The most useful thing I built was the part that let them take a picture of the plant as it stood.</p>
+  <!-- READER-END:START --><div class="reader-end"><span>Keep exploring.</span><a href="../articles.html">Browse all articles <span aria-hidden="true">↗</span></a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div><!-- READER-END:END --></article></div></main><footer class="site-footer"><div class="container"><a class="footer-name" href="../">Saumya Bhandari<span>Engineering intelligence. Exploring ideas.</span></a><nav aria-label="Footer navigation"><a href="../articles.html">Articles</a><a href="../career-snapshots.html">Career snapshots</a><a href="../#contact">Contact</a><a href="../feed.xml">RSS</a></nav><p>© 2026 Saumya Bhandari · Kathmandu, Nepal</p></div></footer></body></html>
+
