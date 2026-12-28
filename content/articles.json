@@ -3,6 +3,20 @@
   "author": "Saumya Bhandari",
   "articles": [
     {
+      "id": "wiseyak-endoscopy-transformer",
+      "path": "engineering/wiseyak-endoscopy-transformer.html",
+      "title": "Predicting the Fifth Frame of an Endoscopy Video",
+      "summary": "My first Wiseyak project took a segmentation model from 12 GB of GPU memory to under 2 GB. Then I hid a frame and tried to predict it.",
+      "topic": "Wiseyak · Computer vision",
+      "tags": [
+        "Explanation"
+      ],
+      "published": "2026-12-28",
+      "status": "published",
+      "featured": null,
+      "art": "states"
+    },
+    {
       "id": "how-words-build-a-world",
       "path": "philosophy/how-words-build-a-world.html",
       "title": "How Words Build a World",
