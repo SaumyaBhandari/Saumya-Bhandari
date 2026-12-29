@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="../assets/style.76089841d23c03f8.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>What Happens When a Research Agent Has to Wait? | Saumya Bhandari</title>
+  <meta name="description" content="A model request can outlive the step that started it. At Giles I worked on queues, shared capacity and the context that belongs to each research task.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="icon" href="../Images/logo.png">
+  
+  <link rel="stylesheet" href="../assets/editorial.e32491e2a288d0a4.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="canonical" href="https://www.saumyabhandari.com.np/engineering/giles-research-agents.html"><link rel="stylesheet" href="../assets/reader.82cb4ba42839e38a.css"><script src="../assets/script.e92d7756e3ff6387.js" defer></script><script src="../assets/reader.43bb5d7249638f1f.js" defer></script><!-- ARTICLE:META --><meta property="og:type" content="article"><meta property="og:url" content="https://www.saumyabhandari.com.np/engineering/giles-research-agents.html">
+<meta property="og:title" content="What Happens When a Research Agent Has to Wait?"><meta property="og:description" content="A model request can outlive the step that started it. At Giles I worked on queues, shared capacity and the context that belongs to each research task.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What Happens When a Research Agent Has to Wait?","description":"A model request can outlive the step that started it. At Giles I worked on queues, shared capacity and the context that belongs to each research task.","url":"https://www.saumyabhandari.com.np/engineering/giles-research-agents.html","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"inLanguage":"en","datePublished":"2026-12-29"}</script><!-- /ARTICLE:META -->
+<link rel="stylesheet" href="../assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head><body class="reader-page" id="top"><a class="skip-link" href="#main-content">Skip to article</a><header class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="../" class="nav-logo" aria-label="Saumya Bhandari, home"><img src="../Images/logo.png" alt="" class="logo-mark" width="50" height="30"><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+    <button type="button" class="nav-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+    <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+      <a href="../" class="nav-link">Overview</a>
+      <a href="../articles.html" class="nav-link active" aria-current="true">Articles</a>
+      <a href="../career-snapshots.html" class="nav-link">Career</a>
+      <a href="../#about" class="nav-link">About</a>
+      <a href="../#contact" class="nav-link nav-contact">Let’s talk <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header><!-- READER-BEFORE:START --><div class="reader-progress" aria-hidden="true"><span></span></div><!-- READER-BEFORE:END --><main>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Giles / Engineering</div>
+      <h1>What Happens When a Research Agent Has to Wait?</h1>
+      <p class="deck">A model request can outlive the step that started it. At Giles I worked on queues, shared capacity and the context that belongs to each research task.</p>
+      <div class="byline">Saumya Bhandari · 29 December 2026</div>
+    </div>
+  </div>
+  <!-- READER-TOOLS:START --><div class="reader-tools-wrap"><div class="reader-tools"><span class="reader-duration">4 min read</span><span class="reader-tools-rule" aria-hidden="true"></span><span class="reader-format">Essay & explanation</span><button class="reader-copy" type="button" data-copy-article hidden>Copy article link <span aria-hidden="true">↗</span></button><span class="reader-copy-status" role="status" aria-live="polite"></span></div></div><!-- READER-TOOLS:END --><div class="reader-layout"><aside class="reader-sidebar" aria-label="Article contents"><details class="reading-toc" open><summary>On this page <span aria-hidden="true">⌄</span></summary><ol><li><a href="#part-1">Separating the request from the wait</a></li><li><a href="#part-2">Who owns the evidence?</a></li><li><a href="#part-3">Sharing capacity across workers</a></li><li><a href="#part-4">How I’d test recovery</a></li></ol></details><a href="../articles.html" class="reader-library-link"><span aria-hidden="true">←</span> All articles</a></aside><article id="main-content">
+<p>Imagine a research assistant comparing how two agencies assessed the same treatment. One branch of the research has already returned its documents. Another is waiting for a model call. A third has enough material to write a summary, but the comparison would be incomplete if it started now.</p>
+<p>At Giles I worked on asynchronous inference infrastructure, hierarchical agents and tools for health technology assessment research. The part I want to explain here is the interval between asking a model a question and knowing what to do with its answer. A surprising amount of the application lives in that interval.</p>
+<h2 id="part-1">Separating the request from the wait</h2>
+<p>I built queue middleware between Google ADK agents and model inference on Vertex AI, using Google Cloud Tasks. A useful way to picture the separation is to follow a single request. An agent decides that it needs a model response. The queue carries work to a handler. The result eventually has to find its way back to the research step that requested it.</p>
+<p>A queue changes where the waiting happens. It also makes a distinction visible that’s easy to overlook in a direct function call. A task can be accepted for delivery long before the research question has an answer. If a user sees “complete” at the first of those moments, the interface has promised something the system hasn’t done yet.</p>
+<p>Consider a worker that receives a model response just before its connection drops. From the caller’s perspective the outcome may be unknown. Retrying immediately can repeat expensive work. Treating the timeout as success can lose the result. This is why I’d test the interval after a response arrives and before the application records completion.</p>
+<h2 id="part-2">Who owns the evidence?</h2>
+<p>I worked with hierarchical agent trees and contexts scoped to individual turns. A parent task can ask several branches to investigate different parts of the same question. They need enough shared information to agree on the question and enough separation to keep their evidence attributable.</p>
+<p>I also worked on declarative MCP tools for sources including NICE, HAS, IQWiG and the G-BA. Suppose two branches retrieve documents about the same medicine. A sentence about a particular comparator may be central to one assessment and absent from another. Combining the text too early makes it harder to tell which agency supplied that detail.</p>
+<p>For a comparison like this I’d want to trace each claim back through the branch that produced it to the retrieved document. A second turn makes the problem more interesting. If the user changes the population of interest while an older request is in flight, the late answer can be accurate for the original question and still be wrong for the current one.</p>
+<h2 id="part-3">Sharing capacity across workers</h2>
+<p>Another part of my work was a cluster-wide permit scheduler using Qdrant. The arithmetic behind a shared limit is simple. If each of five workers independently allows four simultaneous requests, the system can issue twenty. If four is the capacity available to the whole group, adding workers has multiplied the demand without changing the underlying allowance.</p>
+<p>Those numbers are illustrative. The design question is where a worker can learn that another worker has already taken the last available slot. A shared permit gives the workers a common decision point. The difficult cases arise when a worker disappears while holding capacity or finishes late after another attempt has begun.</p>
+<h2 id="part-4">How I’d test recovery</h2>
+<p>I built a sweeper for work that reached the dead-letter queue. The question I’d ask before replaying a failed task is whether its answer still belongs to an active request. Retrying an outdated branch can consume capacity that a current question needs.</p>
+<p>I’d exercise recovery with a deliberately slow branch, a duplicated delivery and a follow-up question issued before the original turn finishes. Then I’d inspect which results reached the final answer and which turn each one belonged to. A clean queue at the end would tell me very little if an old result had slipped into the new comparison.</p>
+<p>That’s why I keep coming back to the waiting interval. While one model is generating text, the rest of the system has to remember who asked for it, what evidence it belongs with and whether the answer is still wanted.</p>
+  <!-- READER-END:START --><div class="reader-end"><span>Keep exploring.</span><a href="../articles.html">Browse all articles <span aria-hidden="true">↗</span></a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div><!-- READER-END:END --></article></div></main><footer class="site-footer"><div class="container"><a class="footer-name" href="../">Saumya Bhandari<span>Engineering intelligence. Exploring ideas.</span></a><nav aria-label="Footer navigation"><a href="../articles.html">Articles</a><a href="../career-snapshots.html">Career snapshots</a><a href="../#contact">Contact</a><a href="../feed.xml">RSS</a></nav><p>© 2026 Saumya Bhandari · Kathmandu, Nepal</p></div></footer></body></html>
+

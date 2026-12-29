@@ -30,12 +30,11 @@
       if (active < 0 || !points.length) { leader.setAttribute('d', ''); return; }
       const card = cards[active];
       const point = points[active];
-      const left = compact ? 0 : Math.max(0, Math.min(map.clientWidth - card.offsetWidth, point.x - card.offsetWidth / 2));
+      const left = compact ? (map.clientWidth - card.offsetWidth) / 2 : map.clientWidth - card.offsetWidth - 12;
       card.style.left = `${left}px`;
       card.style.top = `${cardTop}px`;
       card.style.setProperty('--pointer-x', `${point.x - left}px`);
-      const bottom = card.offsetTop + card.offsetHeight;
-      leader.setAttribute('d', compact ? '' : `M ${point.x} ${bottom + 8} L ${point.x} ${point.y - 13}`);
+      leader.setAttribute('d', '');
     }
 
     function select(index, { pin = false, announce = false, focus = false } = {}) {
@@ -81,58 +80,36 @@
       const tallest = Math.max(...cards.map(card => card.offsetHeight));
       cards.forEach((card, i) => { card.hidden = hidden[i]; });
       map.classList.remove('is-measuring');
-      const baseline = Math.max(320, tallest + 96);
-      const rows = Math.ceil(entries.length / 5);
-      cardTop = compact ? rows * 108 + 12 : 12;
-      const height = compact ? cardTop + tallest + 12 : baseline + 108;
-      map.style.height = `${height}px`;
-      route.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      points = [];
-      if (compact) {
-        // Fold the same chronological route into three short horizontal runs.
-        let remaining = entries.length;
-        Array.from({ length: rows }, (_, row) => {
-          const count = Math.ceil(remaining / (rows - row));
-          remaining -= count;
-          return count;
-        }).forEach((count, row) => {
-          for (let column = 0; column < count; column++) {
-            const step = (width - 48) / Math.max(1, count - 1);
-            points.push({ x: 24 + (row % 2 ? count - 1 - column : column) * step, y: 34 + row * 108, row });
-          }
-        });
-      } else {
-        entries.forEach((_, index) => points.push({
-          x: 54 + index * (width - 108) / (entries.length - 1),
-          y: baseline + Math.sin(index * .72 - .4) * 19 + Math.sin(index * 1.28) * 7
-        }));
+      // Sample the same expanding spiral for the line and chapter positions.
+      const span = compact ? Math.min(width, 490) : width - 390;
+      const plotHeight = compact ? 370 : Math.max(440, tallest + 60);
+      const left = compact ? (width-span)/2 : 0;
+      cardTop = compact ? plotHeight + 8 : (plotHeight-tallest)/2;
+      const height = compact ? cardTop + tallest + 12 : plotHeight;
+      map.style.height = height + 'px';
+      route.setAttribute('viewBox', [0,0,width,height].join(' '));
+      function spiral(i) {
+        const angle = 3.24 + i * 1.12;
+        const r = .30 + .70 * i / (entries.length-1);
+        return [r*Math.cos(angle), r*Math.sin(angle)];
       }
-      let path = `M ${points[0].x} ${points[0].y}`;
-      for (let i = 0; i < points.length - 1; i++) {
-        const a = points[i], b = points[i + 1];
-        if (compact) {
-          if (a.row !== b.row) {
-            const side = a.row % 2 ? -1 : 1;
-            path += ` C ${a.x + side * 24} ${a.y + 32}, ${b.x + side * 24} ${b.y - 32}, ${b.x} ${b.y}`;
-          } else {
-            const dx = (b.x - a.x) / 3, bend = i % 2 ? 12 : -12;
-            path += ` C ${a.x + dx} ${a.y + bend}, ${b.x - dx} ${b.y - bend}, ${b.x} ${b.y}`;
-          }
-        } else if (entries[i + 1].id === 'life-together') {
-          // A small handwritten loop marks the shared chapter in the journey.
-          const dx = b.x - a.x;
-          path += ` C ${a.x + dx * .5} ${a.y}, ${a.x + dx * 1.25} ${a.y - 64}, ${a.x + dx * .65} ${a.y - 64}`;
-          path += ` C ${a.x + dx * .1} ${a.y - 64}, ${a.x + dx * .5} ${b.y + 28}, ${b.x} ${b.y}`;
-        } else {
-          const before = points[Math.max(0, i - 1)], after = points[Math.min(points.length - 1, i + 2)];
-          path += ` C ${a.x + (b.x - before.x) / 6} ${a.y + (b.y - before.y) / 6}, ${b.x - (after.x - a.x) / 6} ${b.y - (after.y - a.y) / 6}, ${b.x} ${b.y}`;
-        }
+      const marks = entries.map((_,i)=>spiral(i));
+      function scale(axis, size, inset) {
+        const coordinates = marks.map(p=>p[axis]);
+        const min = Math.min(...coordinates);
+        return value=>inset + (value-min)*(size-2*inset)/(Math.max(...coordinates)-min);
       }
-      line.setAttribute('d', path);
-      nodes.forEach((node, i) => {
-        node.style.setProperty('--point-x', `${points[i].x}px`);
-        node.style.setProperty('--point-y', `${points[i].y}px`);
-        node.style.setProperty('--label-width', `${compact ? Math.min(76, (width - 48) / Math.max(1, Math.ceil(entries.length / rows) - 1) - 6) : Math.min(98, (width - 108) / Math.max(1, entries.length - 1) - 6)}px`);
+      const x = scale(0,span,compact ? 32 : 46);
+      const y = scale(1,plotHeight,35);
+      function project([a,b]) { return {x:left+x(a), y:y(b)}; }
+      points = marks.map(project);
+      line.setAttribute('d', Array.from({length:(entries.length-1)*40+1},(_,i)=>{
+        const p = project(spiral(i/40));
+        return (i?'L':'M') + p.x.toFixed(2)+' '+p.y.toFixed(2);
+      }).join(' '));
+      nodes.forEach((node,i)=>{
+        node.style.setProperty('--point-x',points[i].x+'px');
+        node.style.setProperty('--point-y',points[i].y+'px');
       });
       positionCard();
     }

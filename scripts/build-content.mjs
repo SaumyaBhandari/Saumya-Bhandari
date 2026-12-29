@@ -11,6 +11,7 @@ import { versionAssetReferences, syncAssetFiles, syncPageAssets } from './assets
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'content/articles.json'), 'utf8'));
+const sections = ['Career and Work','Philosophy','Academics'];
 const categories = ['Formal Philosophy', 'Idea', 'Explanation'];
 const artworks = ['language', 'states', 'light', 'particle', 'lensing', 'spectral', 'interface', 'ripple'];
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -45,6 +46,7 @@ const entries = manifest.articles.map((entry, order) => {
     if (entry.status !== 'published') fail(`${entry.id}: a draft cannot be featured`);
     featuredRanks.add(entry.featured);
   }
+  if (!sections.includes(entry.category)) fail(entry.id + " needs a category");
   const date = validateDate(entry.published, entry.id);
   const filename = path.resolve(root, entry.path);
   if (!filename.startsWith(`${root}${path.sep}`) || !fs.existsSync(filename)) fail(`${entry.id}: article file is missing`);
@@ -78,7 +80,7 @@ function artwork(kind) {
 
 function card(entry) {
   const search = [entry.title, entry.summary, entry.topic, ...entry.tags].join(' ');
-  return `<a class="article-card" href="${escape(entry.path)}" data-tags="${escape(entry.tags.join('|'))}" data-date="${entry.published}" data-minutes="${entry.readMinutes}" data-order="${entry.order}" data-search="${escape(search)}">
+  return `<a class="article-card" href="${escape(entry.path)}" data-category="${escape(entry.category)}" data-company="${entry.company || ''}" data-tags="${escape(entry.tags.join('|'))}" data-date="${entry.published}" data-minutes="${entry.readMinutes}" data-order="${entry.order}" data-search="${escape(search)}">
   <div class="article-art article-art-${entry.art}" aria-hidden="true">${artwork(entry.art)}</div>
   <div class="article-copy">
     <div class="article-meta"><span>${escape(entry.topic)}</span><time datetime="${entry.published}">${entry.dateLabel}</time><span>${entry.readMinutes} min read</span></div>
@@ -105,16 +107,17 @@ const catalog = `<!doctype html>
   <link rel="canonical" href="${new URL('articles.html', site).href}"><meta property="og:title" content="AI, Physics &amp; Philosophy Articles | Saumya Bhandari"><meta property="og:description" content="Essays, ideas, and research at the intersection of intelligence, physics, and philosophy."><meta property="og:type" content="website"><meta property="og:url" content="${new URL('articles.html', site).href}">
   <link rel="icon" href="Images/logo.png"><link rel="alternate" type="application/rss+xml" title="Articles by Saumya Bhandari" href="feed.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><script defer src="script.js"></script><script defer src="articles.js"></script>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="collection.css"><script defer src="script.js"></script><script defer src="articles.js"></script>
   <script type="application/ld+json">${json(structured)}</script>
 </head><body>
 <a class="skip-link" href="#main-content">Skip to articles</a>${pageHeader(true)}
 <main id="main-content" class="catalog-page"><div class="container">
-  <header class="catalog-header"><p class="eyebrow section-tag">THE OPEN NOTEBOOK</p><h1>A place for<br>unfinished questions<span class="gold-period">.</span></h1><p>Essays, explanations, and research on intelligence, physics, and philosophy. Follow a question from its first sketch to a full paper.</p><div class="catalog-header-bottom"><span>${published.length} articles &amp; counting</span><a href="feed.xml">Subscribe via RSS <span aria-hidden="true">↗</span></a></div></header>
+  <header class="catalog-header"><p class="eyebrow section-tag">THE OPEN NOTEBOOK</p><h1>A place for<br>unfinished questions<span class="gold-period">.</span></h1><p>Explore my engineering work, philosophical essays and academic papers.</p><div class="catalog-header-bottom"><span>${published.length} articles &amp; counting</span><a href="feed.xml">Subscribe via RSS <span aria-hidden="true">↗</span></a></div></header>
   <div class="catalog-toolbar" data-article-controls hidden>
     <div class="catalog-control-row"><div class="catalog-search"><label for="article-search">Find an article</label><div class="catalog-search-field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="article-search" type="search" placeholder="Search a title, topic, or idea…" autocomplete="off" aria-controls="article-list"></div></div><div class="catalog-sort"><label for="article-sort">Sort by</label><select id="article-sort" aria-controls="article-list"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="reading">Shortest read</option></select></div></div>
-    <div class="catalog-filters" role="group" aria-label="Filter by article category">${['All', ...categories].map(tag => `<button type="button" class="catalog-filter${tag === 'All' ? ' active' : ''}" data-article-filter="${tag}" aria-pressed="${tag === 'All'}" aria-controls="article-list">${tag === 'All' ? 'All writing' : tag}</button>`).join('')}</div>
+    <div class="catalog-filters" role="group" aria-label="Filter by article category">${['All', ...sections].map(tag => `<button type="button" class="catalog-filter${tag === 'All' ? ' active' : ''}" data-article-filter="${tag}" aria-pressed="${tag === 'All'}" aria-controls="article-list">${tag === 'All' ? 'All writing' : tag}</button>`).join('')}</div>
   </div>
+  <div class="company-bar" hidden><label>Company <select id="company"><option value="">All companies</option><option value="wiseyak">Wiseyak</option><option value="naamche">Naamche</option><option value="accuwiz">Accuwiz Tech</option><option value="giles">Giles</option></select></label></div>
   <div class="catalog-results-bar"><p data-article-count role="status" aria-live="polite" aria-atomic="true">${published.length} articles</p><button type="button" class="catalog-reset" data-article-reset hidden>Clear filters</button></div>
   <section aria-label="Article collection"><h2 class="sr-only">All articles</h2><div class="article-list" id="article-list" data-article-list>${articleList}</div><div class="catalog-empty" data-article-empty hidden><h2>No articles found</h2><p>Try a different search or clear your filters to explore the full collection.</p></div></section>
   <p class="catalog-endnote">Formal Philosophy collects technical manuscripts. Idea is for open questions; Explanation is for guided reading. An article can belong to more than one.</p>
@@ -142,6 +145,10 @@ if (home.includes(start) && home.includes(end)) {
 } else {
   fail('Add <!-- ARTICLES:START --> and <!-- ARTICLES:END --> inside the homepage article list before building.');
 }
+
+const topics = sections.slice(1).flatMap(section => published.filter(a=>a.category===section).slice(0,3));
+outputs.set('index.html', outputs.get('index.html').replace(/<!-- TOPICS:START -->[\s\S]*?<!-- TOPICS:END -->/, () =>
+  '<!-- TOPICS:START -->\n' + topics.map(card).join('\n') + '\n<!-- TOPICS:END -->'));
 
 // The chronology is maintained once, alongside the article catalog.
 const timelineStart = '<!-- TIMELINE:START -->', timelineEnd = '<!-- TIMELINE:END -->';
