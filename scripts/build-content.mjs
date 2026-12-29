@@ -11,7 +11,7 @@ import { versionAssetReferences, syncAssetFiles, syncPageAssets } from './assets
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'content/articles.json'), 'utf8'));
-const sections = ['Career and Work','Philosophy','Academics'];
+const sections = ['Philosophy','Career and Work','Academics'];
 const categories = ['Formal Philosophy', 'Idea', 'Explanation'];
 const artworks = ['language', 'states', 'light', 'particle', 'lensing', 'spectral', 'interface', 'ripple'];
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -124,7 +124,7 @@ const catalog = `<!doctype html>
   <header class="catalog-header"><p class="eyebrow section-tag">THE OPEN NOTEBOOK</p><h1>A place for<br>unfinished questions<span class="gold-period">.</span></h1><p>Explore my engineering work, philosophical essays and academic papers.</p><div class="catalog-header-bottom"><span>${published.length} articles &amp; counting</span><a href="feed.xml">Subscribe via RSS <span aria-hidden="true">↗</span></a></div></header>
   <div class="catalog-toolbar" data-article-controls hidden>
     <div class="catalog-control-row"><div class="catalog-search"><label for="article-search">Find an article</label><div class="catalog-search-field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="article-search" type="search" placeholder="Search a title, topic, or idea…" autocomplete="off" aria-controls="article-list"></div></div><div class="catalog-sort"><label for="article-sort">Sort by</label><select id="article-sort" aria-controls="article-list"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="reading">Shortest read</option></select></div></div>
-    <div class="catalog-filters" role="group" aria-label="Filter by article category">${['All', ...sections].map(tag => `<button type="button" class="catalog-filter${tag === 'Philosophy' ? ' active' : ''}" data-article-filter="${tag}" aria-pressed="${tag === 'Philosophy'}" aria-controls="article-list">${tag === 'All' ? 'All writing' : tag}</button>`).join('')}</div>
+    <div class="catalog-filters" role="group" aria-label="Filter by article category">${[...sections, 'All'].map(tag => `<button type="button" class="catalog-filter${tag === 'Philosophy' ? ' active' : ''}" data-article-filter="${tag}" aria-pressed="${tag === 'Philosophy'}" aria-controls="article-list">${tag === 'All' ? 'All writing' : tag}</button>`).join('')}</div>
   </div>
   <div class="company-bar" hidden><label>Company <select id="company"><option value="">All companies</option><option value="wiseyak">Wiseyak</option><option value="naamche">Naamche</option><option value="accuwiz">Accuwiz Tech</option><option value="giles">Giles</option></select></label></div>
   <div class="catalog-results-bar"><p data-article-count role="status" aria-live="polite" aria-atomic="true">${published.length} articles</p><button type="button" class="catalog-reset" data-article-reset hidden>Clear filters</button></div>

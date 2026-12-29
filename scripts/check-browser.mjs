@@ -74,14 +74,27 @@ try {
   assert(!assets.includes(`${origin}/script.js`), 'Changed JavaScript must not reuse the previous unversioned URL');
 
   const desktop = await page.evaluate(() => {
-    const card = document.querySelector('.article-card');
-    const art = card.querySelector('.article-art').getBoundingClientRect();
-    const copy = card.querySelector('.article-copy').getBoundingClientRect();
-    return { overflow: document.documentElement.scrollWidth - innerWidth, cardWidth: card.getBoundingClientRect().width, artWidth: art.width, artRight: art.right, copyLeft: copy.left };
+    const rect = el => el.getBoundingClientRect();
+    const cards = [...document.querySelectorAll('.home-article-list .article-card:not([hidden])')];
+    return {
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      cards: cards.map(card => ({
+        box: rect(card).toJSON(),
+        art: rect(card.querySelector('.article-art')).toJSON(),
+        copy: rect(card.querySelector('.article-copy')).toJSON()
+      }))
+    };
   });
   assert(desktop.overflow <= 1, 'Desktop must not overflow horizontally');
-  assert(desktop.artWidth < desktop.cardWidth / 2, 'Article thumbnails must remain bounded after a cached upgrade');
-  assert(desktop.copyLeft >= desktop.artRight, 'Desktop article copy must remain beside its thumbnail');
+  assert.equal(desktop.cards.length, 3, 'The selected category has three cards');
+  for (const [i, {box, art, copy}] of desktop.cards.entries()) {
+    assert(Math.abs(box.top - desktop.cards[0].box.top) <= 1, 'Cards share one desktop row');
+    if (i) assert(box.left >= desktop.cards[i-1].box.right, 'Cards must not overlap');
+    assert(art.height > 0 && Math.abs(art.top - box.top) <= 2, 'Thumbnail starts at the top');
+    assert(Math.abs(art.left - box.left) <= 2 && Math.abs(art.right - box.right) <= 2,
+      'Thumbnail spans the card between its borders after a cached upgrade');
+    assert(copy.top >= art.bottom - 1 && copy.bottom <= box.bottom + 1, 'Copy sits below the thumbnail within the card');
+  }
 
   if (screenshotDir) {
     await page.screenshot({ path: path.join(screenshotDir, 'upgrade-desktop.png') });
