@@ -56,7 +56,16 @@ const entries = manifest.articles.map((entry, order) => {
   if ((html.match(/<h1\b/gi) || []).length !== 1) fail(`${entry.id}: article must have exactly one h1`);
   const readMinutes = estimateReadingMinutes(body);
   const dateLabel = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', ...(entry.published.length === 10 ? { day: 'numeric' } : {}), timeZone: 'UTC' }).format(date);
-  return { ...entry, order, readMinutes, dateLabel, date, url: new URL(entry.path, site).href };
+  let preview = '';
+  if (entry.thumbnailFigure) {
+    preview = body.match(/<svg\b[\s\S]*?<\/svg>/g)?.[entry.thumbnailFigure-1];
+    if (!preview) fail(entry.id + ' missing thumbnail diagram');
+  } else if (entry.thumbnail) {
+    const source = entry.thumbnail.startsWith('https://') ? entry.thumbnail : '../' + entry.thumbnail;
+    if (!body.includes('src="' + source + '"')) fail(entry.id + ' thumbnail must be present in the article');
+    preview = '<img src="' + escape(entry.thumbnail) + '" alt="" loading="lazy" decoding="async">';
+  }
+  return { ...entry, preview, order, readMinutes, dateLabel, date, url: new URL(entry.path, site).href };
 });
 const published = entries.filter(entry => entry.status === 'published');
 const newest = [...published].sort((a, b) => b.published.localeCompare(a.published) || a.order - b.order);
@@ -81,7 +90,7 @@ function artwork(kind) {
 function card(entry) {
   const search = [entry.title, entry.summary, entry.topic, ...entry.tags].join(' ');
   return `<a class="article-card" href="${escape(entry.path)}" data-category="${escape(entry.category)}" data-company="${entry.company || ''}" data-tags="${escape(entry.tags.join('|'))}" data-date="${entry.published}" data-minutes="${entry.readMinutes}" data-order="${entry.order}" data-search="${escape(search)}">
-  <div class="article-art article-art-${entry.art}" aria-hidden="true">${artwork(entry.art)}</div>
+  <div class="article-art article-art-${entry.art}" aria-hidden="true">${entry.preview || artwork(entry.art)}</div>
   <div class="article-copy">
     <div class="article-meta"><span>${escape(entry.topic)}</span><time datetime="${entry.published}">${entry.dateLabel}</time><span>${entry.readMinutes} min read</span></div>
     <h3 class="article-title">${escape(entry.title)}</h3>
@@ -115,7 +124,7 @@ const catalog = `<!doctype html>
   <header class="catalog-header"><p class="eyebrow section-tag">THE OPEN NOTEBOOK</p><h1>A place for<br>unfinished questions<span class="gold-period">.</span></h1><p>Explore my engineering work, philosophical essays and academic papers.</p><div class="catalog-header-bottom"><span>${published.length} articles &amp; counting</span><a href="feed.xml">Subscribe via RSS <span aria-hidden="true">↗</span></a></div></header>
   <div class="catalog-toolbar" data-article-controls hidden>
     <div class="catalog-control-row"><div class="catalog-search"><label for="article-search">Find an article</label><div class="catalog-search-field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="article-search" type="search" placeholder="Search a title, topic, or idea…" autocomplete="off" aria-controls="article-list"></div></div><div class="catalog-sort"><label for="article-sort">Sort by</label><select id="article-sort" aria-controls="article-list"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="reading">Shortest read</option></select></div></div>
-    <div class="catalog-filters" role="group" aria-label="Filter by article category">${['All', ...sections].map(tag => `<button type="button" class="catalog-filter${tag === 'All' ? ' active' : ''}" data-article-filter="${tag}" aria-pressed="${tag === 'All'}" aria-controls="article-list">${tag === 'All' ? 'All writing' : tag}</button>`).join('')}</div>
+    <div class="catalog-filters" role="group" aria-label="Filter by article category">${['All', ...sections].map(tag => `<button type="button" class="catalog-filter${tag === 'Philosophy' ? ' active' : ''}" data-article-filter="${tag}" aria-pressed="${tag === 'Philosophy'}" aria-controls="article-list">${tag === 'All' ? 'All writing' : tag}</button>`).join('')}</div>
   </div>
   <div class="company-bar" hidden><label>Company <select id="company"><option value="">All companies</option><option value="wiseyak">Wiseyak</option><option value="naamche">Naamche</option><option value="accuwiz">Accuwiz Tech</option><option value="giles">Giles</option></select></label></div>
   <div class="catalog-results-bar"><p data-article-count role="status" aria-live="polite" aria-atomic="true">${published.length} articles</p><button type="button" class="catalog-reset" data-article-reset hidden>Clear filters</button></div>

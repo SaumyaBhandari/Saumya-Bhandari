@@ -12,7 +12,7 @@
       link.textContent = 'More in ' + category + ' ↗';
     }
     buttons.forEach(button => button.onclick = () => select(button.dataset.shelf));
-    select(work);
+    select('Philosophy');
     shelf.hidden = false;
     return;
   }
@@ -29,7 +29,7 @@
   const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const query = new URLSearchParams(location.search);
   company.value = query.get('company') || '';
-  let category = company.value ? work : query.get('category');
+  let category = company.value ? work : query.get('category') || (query.has('tag') || query.has('q') ? 'All' : 'Philosophy');
   if (!filters.some(f=>f.dataset.articleFilter===category)) category='All';
   search.value = query.get('q') || query.get('tag') || '';
   function update() {
@@ -59,7 +59,7 @@
     reset.hidden=category==='All'&&!search.value;
     const url = new URL(location.href);
     ['tag','category','company','q'].forEach(k=>url.searchParams.delete(k));
-    if(category!=='All') url.searchParams.set('category',category);
+    url.searchParams.set('category',category);
     if(company.value) url.searchParams.set('company',company.value);
     if(search.value) url.searchParams.set('q',search.value);
     if(url.href!==location.href) history.replaceState(null,'',url);

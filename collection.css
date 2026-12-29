@@ -43,3 +43,11 @@
  .home-page .home-article-list .article-meta{font-size:.65rem;gap:3px 6px}
  .home-page .home-article-list .article-title{font-size:clamp(1.25rem,1.65vw,1.8rem)}
 }
+.article-art img{display:block;width:100%;height:100%;object-fit:contain}
+.article-art img[src*="geokrishi"],.article-art img[src*="Diffraction"]{object-fit:cover}
+.shelf-tabs button[aria-pressed="true"]{background:#e6c184;color:#191b19;border-radius:8px 8px 0 0;padding-inline:14px;font-weight:600}
+@media(max-width:430px){.shelf-tabs button[aria-pressed="true"]{padding-inline:6px}}
+@media(min-width:1001px){
+ .home-page .home-article-list .article-card{grid-template-columns:30% minmax(0,1fr)}
+ .home-page .home-article-list .article-art{height:auto;aspect-ratio:1.35}
+}

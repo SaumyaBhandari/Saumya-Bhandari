@@ -16,7 +16,8 @@
       "featured": 1,
       "art": "states",
       "category": "Career and Work",
-      "company": "wiseyak"
+      "company": "wiseyak",
+      "thumbnail": "Images/cxr-cnn.png"
     },
     {
       "id": "wiseyak-tomato-leaf-classification",
@@ -32,7 +33,8 @@
       "featured": 2,
       "art": "interface",
       "category": "Career and Work",
-      "company": "wiseyak"
+      "company": "wiseyak",
+      "thumbnail": "Images/tomato-geokrishi.png"
     },
     {
       "id": "wiseyak-endoscopy-transformer",
@@ -48,7 +50,8 @@
       "featured": 3,
       "art": "ripple",
       "category": "Career and Work",
-      "company": "wiseyak"
+      "company": "wiseyak",
+      "thumbnail": "Images/wiseyak-prediction.svg"
     },
     {
       "id": "how-words-build-a-world",
@@ -63,7 +66,8 @@
       "status": "published",
       "featured": null,
       "art": "language",
-      "category": "Philosophy"
+      "category": "Philosophy",
+      "thumbnailFigure": 3
     },
     {
       "id": "context-lifted-predictive-states",
@@ -95,7 +99,8 @@
       "status": "published",
       "featured": null,
       "art": "light",
-      "category": "Philosophy"
+      "category": "Philosophy",
+      "thumbnailFigure": 2
     },
     {
       "id": "particle-already-everywhere",
@@ -111,7 +116,8 @@
       "status": "published",
       "featured": null,
       "art": "particle",
-      "category": "Philosophy"
+      "category": "Philosophy",
+      "thumbnail": "https://commons.wikimedia.org/wiki/Special:FilePath/Diffraction%20Pattern%20of%20Blue%20Laser.jpg"
     },
     {
       "id": "relativistic-plasma-lensing",
@@ -171,7 +177,8 @@
       "status": "published",
       "featured": null,
       "art": "ripple",
-      "category": "Philosophy"
+      "category": "Philosophy",
+      "thumbnail": "Images/pulse-front.svg"
     },
     {
       "id": "naamche-real-estate",
@@ -187,7 +194,8 @@
       "featured": null,
       "art": "interface",
       "category": "Career and Work",
-      "company": "naamche"
+      "company": "naamche",
+      "thumbnail": "Images/naamche-mask.svg"
     },
     {
       "id": "accuwiz-virtual-staging",
@@ -203,7 +211,8 @@
       "featured": null,
       "art": "spectral",
       "category": "Career and Work",
-      "company": "accuwiz"
+      "company": "accuwiz",
+      "thumbnail": "Images/staging.png"
     },
     {
       "id": "giles-research-agents",
@@ -219,7 +228,8 @@
       "featured": null,
       "art": "ripple",
       "category": "Career and Work",
-      "company": "giles"
+      "company": "giles",
+      "thumbnail": "Images/giles-queue.svg"
     }
   ]
 }
