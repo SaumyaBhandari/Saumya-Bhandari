@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="../assets/style.76089841d23c03f8.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Changing the Floor Without Moving the Room | Saumya Bhandari</title>
+  <meta name="description" content="A look inside my work on PadStyler, where segmentation, object detection and depth helped decide which pixels a generative model could edit.">
+  <meta name="author" content="Saumya Bhandari">
+  <link rel="icon" href="../Images/logo.png">
+  
+  <link rel="stylesheet" href="../assets/editorial.e32491e2a288d0a4.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="canonical" href="https://www.saumyabhandari.com.np/engineering/accuwiz-virtual-staging.html"><link rel="stylesheet" href="../assets/reader.82cb4ba42839e38a.css"><script src="../assets/script.e92d7756e3ff6387.js" defer></script><script src="../assets/reader.43bb5d7249638f1f.js" defer></script><!-- ARTICLE:META --><meta property="og:type" content="article"><meta property="og:url" content="https://www.saumyabhandari.com.np/engineering/accuwiz-virtual-staging.html">
+<meta property="og:title" content="Changing the Floor Without Moving the Room"><meta property="og:description" content="A look inside my work on PadStyler, where segmentation, object detection and depth helped decide which pixels a generative model could edit.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Changing the Floor Without Moving the Room","description":"A look inside my work on PadStyler, where segmentation, object detection and depth helped decide which pixels a generative model could edit.","url":"https://www.saumyabhandari.com.np/engineering/accuwiz-virtual-staging.html","author":{"@type":"Person","@id":"https://www.saumyabhandari.com.np/#person","name":"Saumya Bhandari","url":"https://www.saumyabhandari.com.np/"},"inLanguage":"en","datePublished":"2026-12-29"}</script><!-- /ARTICLE:META -->
+<link rel="stylesheet" href="../assets/print.a59cf5f1a3c2c5da.css" media="print">
+</head><body class="reader-page" id="top"><a class="skip-link" href="#main-content">Skip to article</a><header class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="../" class="nav-logo" aria-label="Saumya Bhandari, home"><img src="../Images/logo.png" alt="" class="logo-mark" width="50" height="30"><span class="logo-text">Saumya Bhandari<span class="logo-period">.</span></span></a>
+    <button type="button" class="nav-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+    <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+      <a href="../" class="nav-link">Overview</a>
+      <a href="../articles.html" class="nav-link active" aria-current="true">Articles</a>
+      <a href="../career-snapshots.html" class="nav-link">Career</a>
+      <a href="../#about" class="nav-link">About</a>
+      <a href="../#contact" class="nav-link nav-contact">Let’s talk <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header><!-- READER-BEFORE:START --><div class="reader-progress" aria-hidden="true"><span></span></div><!-- READER-BEFORE:END --><main>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Accuwiz Tech / Engineering</div>
+      <h1>Changing the Floor Without Moving the Room</h1>
+      <p class="deck">A look inside my work on PadStyler, where segmentation, object detection and depth helped decide which pixels a generative model could edit.</p>
+      <div class="byline">Saumya Bhandari · 29 December 2026</div>
+    </div>
+  </div>
+  <!-- READER-TOOLS:START --><div class="reader-tools-wrap"><div class="reader-tools"><span class="reader-duration">4 min read</span><span class="reader-tools-rule" aria-hidden="true"></span><span class="reader-format">Essay & explanation</span><button class="reader-copy" type="button" data-copy-article hidden>Copy article link <span aria-hidden="true">↗</span></button><span class="reader-copy-status" role="status" aria-live="polite"></span></div></div><!-- READER-TOOLS:END --><div class="reader-layout"><aside class="reader-sidebar" aria-label="Article contents"><details class="reading-toc" open><summary>On this page <span aria-hidden="true">⌄</span></summary><ol><li><a href="#part-1">One room, several descriptions</a></li><li><a href="#part-2">Writing the editing decision as a mask</a></li><li><a href="#part-3">Following an edit through the application</a></li><li><a href="#part-4">The review I’d run on a new mode</a></li></ol></details><a href="../articles.html" class="reader-library-link"><span aria-hidden="true">←</span> All articles</a></aside><article id="main-content">
+<p>Take a photograph of a dining room and ask for a different wooden floor. Now look at the chair legs. Each one cuts a narrow hole in the region you want to edit. The strip of floor between two legs might be only a few pixels wide. A convincing grain pattern is wasted if the model paints straight through the chair.</p>
+<p>At Accuwiz Tech I worked on the generative vision engine for PadStyler. The platform covered eleven renovation modes, including virtual staging, refurnishing and remodelling. The same dining room could arrive with very different instructions. In one request the chairs were the objects to preserve. In another they were precisely what the user wanted gone.</p>
+<h2 id="part-1">One room, several descriptions</h2>
+<p>I combined a fine-tuned SegFormer, YOLOv11 and MiDaS depth estimates. Each supplied a different description of the photograph. The segmentation map gave me candidate surfaces. Object detections helped identify individual things in the room. Relative depth gave me information about which parts of a scene appeared closer to the camera.</p>
+<p>Consider a chair in front of a wall. A detection box around the chair contains upholstery, wood and gaps through which the wall is visible. Protecting the entire box would leave a rectangular patch of old paint behind it. A surface mask can preserve those gaps. Depth offers another clue where a foreground object crosses the boundary between two surfaces.</p>
+<p>Depth has its own limits. A relative estimate can help order objects without saying how many centimetres separate them. At a thin chair leg the estimate may blend foreground and background. That’s a particularly bad place to treat any single prediction as ground truth.</p>
+<h2 id="part-2">Writing the editing decision as a mask</h2>
+<p>I used Boolean operations on masks to express the editing rules. For a simplified floor replacement, start with the pixels identified as floor. Remove protected foreground objects and exclude structural boundaries. The remaining pixels are candidates for generation. A wall repaint starts with a different surface even when the source image is identical.</p>
+<p>The order of those operations matters. Imagine combining the floor and a narrow transition strip near the skirting board. If the strip is added after removing furniture, it can put parts of the chair back into the editable area. Taking the union first and applying the protection mask last gives the exclusion rule the final say.</p>
+<p>That’s a small piece of logic I can test without running a generative model. I can draw a synthetic floor, a thin foreground rectangle and a boundary strip that crosses both. Then I can check that the final mask has no overlap with the protected rectangle. When the test fails, I know which part of the pipeline deserves attention.</p>
+<h2 id="part-3">Following an edit through the application</h2>
+<p>I brought the service into production on AWS with FastAPI, Redis for session management and S3 for image storage. The interesting engineering question in a multi-step edit is which image a request refers to. A user might change the floor, try a wall colour, then decide to go back to the first version.</p>
+<p>For a case like that I find it useful to trace a result backwards. Which image did the request start from? Which operation selected the editable surface? What did the mask look like before generation? A perfect mask applied to the wrong revision can produce a result that looks like a vision failure.</p>
+<h2 id="part-4">The review I’d run on a new mode</h2>
+<p>I’d start with a small set of awkward rooms. One would have glass doors and reflections. Another would have chair legs crossing a patterned floor. A third would have a sloping ceiling. For each room I’d compare the original and edited image outside the allowed region, then inspect the joins at full resolution.</p>
+<p>Finally I’d look at the image at the size a buyer actually sees. Straight lines that drift across a long wall can be easier to notice at a distance. The close crop tells me whether I kept the chair leg. The wide view tells me whether it still feels like the same room.</p>
+  <!-- READER-END:START --><div class="reader-end"><span>Keep exploring.</span><a href="../articles.html">Browse all articles <span aria-hidden="true">↗</span></a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div><!-- READER-END:END --></article></div></main><footer class="site-footer"><div class="container"><a class="footer-name" href="../">Saumya Bhandari<span>Engineering intelligence. Exploring ideas.</span></a><nav aria-label="Footer navigation"><a href="../articles.html">Articles</a><a href="../career-snapshots.html">Career snapshots</a><a href="../#contact">Contact</a><a href="../feed.xml">RSS</a></nav><p>© 2026 Saumya Bhandari · Kathmandu, Nepal</p></div></footer></body></html>
+

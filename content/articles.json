@@ -13,8 +13,10 @@
       ],
       "published": "2026-12-28",
       "status": "published",
-      "featured": null,
-      "art": "states"
+      "featured": 1,
+      "art": "states",
+      "category": "Career and Work",
+      "company": "wiseyak"
     },
     {
       "id": "wiseyak-tomato-leaf-classification",
@@ -27,8 +29,10 @@
       ],
       "published": "2026-12-28",
       "status": "published",
-      "featured": null,
-      "art": "states"
+      "featured": 2,
+      "art": "interface",
+      "category": "Career and Work",
+      "company": "wiseyak"
     },
     {
       "id": "wiseyak-endoscopy-transformer",
@@ -41,8 +45,10 @@
       ],
       "published": "2026-12-28",
       "status": "published",
-      "featured": null,
-      "art": "states"
+      "featured": 3,
+      "art": "ripple",
+      "category": "Career and Work",
+      "company": "wiseyak"
     },
     {
       "id": "how-words-build-a-world",
@@ -55,8 +61,9 @@
       ],
       "published": "2026-10-19",
       "status": "published",
-      "featured": 1,
-      "art": "language"
+      "featured": null,
+      "art": "language",
+      "category": "Philosophy"
     },
     {
       "id": "context-lifted-predictive-states",
@@ -70,8 +77,9 @@
       ],
       "published": "2026-08-10",
       "status": "published",
-      "featured": 2,
-      "art": "states"
+      "featured": null,
+      "art": "states",
+      "category": "Academics"
     },
     {
       "id": "when-light-takes-time",
@@ -85,8 +93,9 @@
       ],
       "published": "2026-10",
       "status": "published",
-      "featured": 3,
-      "art": "light"
+      "featured": null,
+      "art": "light",
+      "category": "Philosophy"
     },
     {
       "id": "particle-already-everywhere",
@@ -101,7 +110,8 @@
       "published": "2026-10",
       "status": "published",
       "featured": null,
-      "art": "particle"
+      "art": "particle",
+      "category": "Philosophy"
     },
     {
       "id": "relativistic-plasma-lensing",
@@ -115,7 +125,8 @@
       "published": "2026-10",
       "status": "published",
       "featured": null,
-      "art": "lensing"
+      "art": "lensing",
+      "category": "Academics"
     },
     {
       "id": "cubic-cancellation",
@@ -129,7 +140,8 @@
       "published": "2026-10",
       "status": "published",
       "featured": null,
-      "art": "spectral"
+      "art": "spectral",
+      "category": "Academics"
     },
     {
       "id": "complex-order",
@@ -143,7 +155,8 @@
       "published": "2026-10",
       "status": "published",
       "featured": null,
-      "art": "interface"
+      "art": "interface",
+      "category": "Academics"
     },
     {
       "id": "information-theory-two",
@@ -157,7 +170,56 @@
       "published": "2026-10-17",
       "status": "published",
       "featured": null,
-      "art": "ripple"
+      "art": "ripple",
+      "category": "Philosophy"
+    },
+    {
+      "id": "naamche-real-estate",
+      "path": "engineering/naamche-real-estate.html",
+      "title": "What Can You Change in a Listing Photo?",
+      "summary": "At Naamche I worked on room segmentation, diffusion inpainting and a real estate assistant. A window is a useful way to explain where each system needs to stop.",
+      "topic": "Naamche · Engineering",
+      "tags": [
+        "Explanation"
+      ],
+      "published": "2026-12-29",
+      "status": "published",
+      "featured": null,
+      "art": "interface",
+      "category": "Career and Work",
+      "company": "naamche"
+    },
+    {
+      "id": "accuwiz-virtual-staging",
+      "path": "engineering/accuwiz-virtual-staging.html",
+      "title": "Changing the Floor Without Moving the Room",
+      "summary": "A look inside my work on PadStyler, where segmentation, object detection and depth helped decide which pixels a generative model could edit.",
+      "topic": "Accuwiz Tech · Engineering",
+      "tags": [
+        "Explanation"
+      ],
+      "published": "2026-12-29",
+      "status": "published",
+      "featured": null,
+      "art": "spectral",
+      "category": "Career and Work",
+      "company": "accuwiz"
+    },
+    {
+      "id": "giles-research-agents",
+      "path": "engineering/giles-research-agents.html",
+      "title": "What Happens When a Research Agent Has to Wait?",
+      "summary": "A model request can outlive the step that started it. At Giles I worked on queues, shared capacity and the context that belongs to each research task.",
+      "topic": "Giles · Engineering",
+      "tags": [
+        "Explanation"
+      ],
+      "published": "2026-12-29",
+      "status": "published",
+      "featured": null,
+      "art": "ripple",
+      "category": "Career and Work",
+      "company": "giles"
     }
   ]
 }
