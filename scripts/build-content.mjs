@@ -155,7 +155,7 @@ if (home.includes(start) && home.includes(end)) {
   fail('Add <!-- ARTICLES:START --> and <!-- ARTICLES:END --> inside the homepage article list before building.');
 }
 
-const topics = sections.slice(1).flatMap(section => published.filter(a=>a.category===section).slice(0,3));
+const topics = sections.filter(section=>section!=='Philosophy').flatMap(section => published.filter(a=>a.category===section).slice(0,3));
 outputs.set('index.html', outputs.get('index.html').replace(/<!-- TOPICS:START -->[\s\S]*?<!-- TOPICS:END -->/, () =>
   '<!-- TOPICS:START -->\n' + topics.map(card).join('\n') + '\n<!-- TOPICS:END -->'));
 
